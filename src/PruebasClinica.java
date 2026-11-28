@@ -3,7 +3,10 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.ArrayList;
 
-
+/**
+ * Pruebas de Clinica: altas, búsquedas, programar (normas), consultas y euros.
+ * Se ejecuta con main(). No usa assert: lanza AssertionError con comprobar().
+ */
 public class PruebasClinica {
 
     private interface Accion {
@@ -39,7 +42,7 @@ public class PruebasClinica {
         throw new AssertionError("FALLA: " + mensaje + " no lanzó ArgumentoException");
     }
 
-
+    // Fecha actual fija del escenario del enunciado: viernes 16/10/2026 a las 10:00.
     private static final LocalDateTime AHORA = LocalDateTime.of(2026, 10, 16, 10, 0);
     private static final LocalDate LUNES = LocalDate.of(2026, 10, 19);
     private static final LocalDate MARTES = LocalDate.of(2026, 10, 20);
@@ -51,7 +54,7 @@ public class PruebasClinica {
     private static Mascota toby, misi, kiwi, luna;
     private static Veterinario v1, v2, v3;
 
-
+    /** Clínica del apartado 2: tres veterinarios y cuatro mascotas. */
     private static Clinica nuevaClinica() throws Exception {
         Clinica c = new Clinica("Clínica Veterinaria");
         v1 = new Veterinario("V1", "Laura Martín", Especialidad.GENERAL);
@@ -71,6 +74,7 @@ public class PruebasClinica {
         return c;
     }
 
+    /** Foto del estado: agendas de los veterinarios y tamaño del historial. */
     private static String foto(Clinica c) throws Exception {
         StringBuilder sb = new StringBuilder();
         for (Veterinario v : c.getVeterinarios()) {
@@ -98,6 +102,7 @@ public class PruebasClinica {
         System.out.println("Todas las pruebas de Clinica han pasado.");
     }
 
+    // ------------------------------------------------------------ creación
 
     private static void pruebasCreacion() throws Exception {
         comprobar(Clinica.APERTURA.equals(LocalTime.of(9, 0)), "APERTURA 9:00");
@@ -118,7 +123,7 @@ public class PruebasClinica {
         esperaArgumento("abre(null)", () -> Clinica.abre(null));
     }
 
-  
+    // ------------------------------------------------------------ altas
 
     private static void pruebasAltas() throws Exception {
         Clinica c = nuevaClinica();
@@ -147,7 +152,7 @@ public class PruebasClinica {
         comprobar(v1.getAgenda().getNumCitas() == 0, "addHistorial no toca las agendas");
     }
 
-
+    // ------------------------------------------------------------ búsquedas y copias
 
     private static void pruebasBusquedasYCopias() throws Exception {
         Clinica c = nuevaClinica();
@@ -171,11 +176,11 @@ public class PruebasClinica {
         comprobar(c.getHistorial().isEmpty(), "getHistorial devuelve una copia");
     }
 
-
+    // ------------------------------------------------------------ programar
 
     private static void pruebasProgramarCorrecto() throws Exception {
         Clinica c = nuevaClinica();
-      
+        // escenario del apartado 7
         c.programar(new Consulta(toby, v1, LUNES, LocalTime.of(9, 0), "cojera"), AHORA);
         c.programar(new Consulta(kiwi, v3, LUNES, LocalTime.of(10, 0), "revisión anual"), AHORA);
         c.programar(new Cirugia(toby, v2, MARTES, LocalTime.of(9, 0), 120, "extirpación de un quiste"), AHORA);
@@ -186,21 +191,22 @@ public class PruebasClinica {
         comprobar(v3.getAgenda().getNumCitas() == 1, "V3 tiene 1 cita");
         comprobar(v1.getAgenda().getCitaDe("M001", LUNES) instanceof Consulta, "la cita está en la agenda");
 
-
+        // un veterinario generalista atiende a Kiwi? No: Kiwi exige Exóticos
+        // y un veterinario de Exóticos atiende a un perro (General)
         c.programar(new Consulta(luna, v3, JUEVES, LocalTime.of(9, 0), "revisión"), AHORA);
         comprobar(v3.getAgenda().getNumCitas() == 2, "Exóticos atiende General");
     }
 
     private static void pruebasNormas() throws Exception {
-
+        // domingo
         Clinica c = nuevaClinica();
         String antes = foto(c);
         esperaClinica("domingo", () -> c.programar(
                 new Consulta(toby, v1, DOMINGO, LocalTime.of(10, 0), "x"), AHORA));
         comprobar(foto(c).equals(antes), "domingo: la clínica no cambia");
-        c.programar(new Consulta(toby, v1, SABADO, LocalTime.of(10, 0), "x"), AHORA); 
+        c.programar(new Consulta(toby, v1, SABADO, LocalTime.of(10, 0), "x"), AHORA); // sábado sí
 
-
+        // horario: empezar antes de las 9:00, empezar a las 9:00 y terminar justo a las 20:00
         Clinica h = nuevaClinica();
         String antesH = foto(h);
         esperaClinica("empieza antes de las 9:00", () -> h.programar(
@@ -212,11 +218,11 @@ public class PruebasClinica {
         esperaClinica("la cita cruza la medianoche", () -> h.programar(
                 new Consulta(toby, v1, LUNES, LocalTime.of(23, 45), "x"), AHORA));
         comprobar(foto(h).equals(antesH), "horario: la clínica no cambia");
-        h.programar(new Consulta(toby, v1, LUNES, LocalTime.of(9, 0), "x"), AHORA);         
-        h.programar(new Consulta(luna, v1, LUNES, LocalTime.of(19, 30), "x"), AHORA);         
+        h.programar(new Consulta(toby, v1, LUNES, LocalTime.of(9, 0), "x"), AHORA);           // justo a las 9:00
+        h.programar(new Consulta(luna, v1, LUNES, LocalTime.of(19, 30), "x"), AHORA);         // termina justo a las 20:00
         comprobar(h.citasEntre(LUNES, LUNES).size() == 2, "límites de horario admitidos");
 
-  
+        // pasado
         Clinica p = nuevaClinica();
         String antesP = foto(p);
         esperaClinica("cita en el pasado (otro día)", () -> p.programar(
@@ -224,9 +230,9 @@ public class PruebasClinica {
         esperaClinica("cita en el pasado (hoy, antes de ahora)", () -> p.programar(
                 new Consulta(toby, v1, LocalDate.of(2026, 10, 16), LocalTime.of(9, 30), "x"), AHORA));
         comprobar(foto(p).equals(antesP), "pasado: la clínica no cambia");
-        p.programar(new Consulta(toby, v1, LocalDate.of(2026, 10, 16), LocalTime.of(10, 0), "x"), AHORA); 
+        p.programar(new Consulta(toby, v1, LocalDate.of(2026, 10, 16), LocalTime.of(10, 0), "x"), AHORA); // justo ahora
 
-
+        // especialidad
         Clinica e = nuevaClinica();
         String antesE = foto(e);
         esperaClinica("consulta de exótico con un generalista", () -> e.programar(
@@ -239,18 +245,19 @@ public class PruebasClinica {
                 new Cirugia(toby, v3, MARTES, LocalTime.of(9, 0), 60, "x"), AHORA));
         comprobar(foto(e).equals(antesE), "especialidad: la clínica no cambia");
         e.programar(new Consulta(kiwi, v3, LUNES, LocalTime.of(10, 0), "x"), AHORA);
-        e.programar(new Consulta(toby, v2, LUNES, LocalTime.of(10, 0), "x"), AHORA);    
+        e.programar(new Consulta(toby, v2, LUNES, LocalTime.of(10, 0), "x"), AHORA);          // cirugía atiende General
     }
 
     private static void pruebasNormasCirugia() throws Exception {
         Clinica c = nuevaClinica();
         String antes = foto(c);
-
+        // antelación: al menos el día anterior
         esperaClinica("cirugía el mismo día", () -> c.programar(
                 new Cirugia(toby, v2, LocalDate.of(2026, 10, 16), LocalTime.of(11, 0), 60, "x"), AHORA));
         comprobar(foto(c).equals(antes), "cirugía el mismo día: la clínica no cambia");
-        c.programar(new Cirugia(toby, v2, LocalDate.of(2026, 10, 17), LocalTime.of(9, 0), 60, "x"), AHORA); 
-     
+        c.programar(new Cirugia(toby, v2, LocalDate.of(2026, 10, 17), LocalTime.of(9, 0), 60, "x"), AHORA); // día siguiente
+
+        // terminar como muy tarde a las 14:00
         Clinica f = nuevaClinica();
         String antesF = foto(f);
         esperaClinica("cirugía que termina a las 14:30", () -> f.programar(
@@ -258,9 +265,9 @@ public class PruebasClinica {
         esperaClinica("cirugía que empieza a las 14:00", () -> f.programar(
                 new Cirugia(toby, v2, MARTES, LocalTime.of(14, 0), 30, "x"), AHORA));
         comprobar(foto(f).equals(antesF), "cirugía tarde: la clínica no cambia");
-        f.programar(new Cirugia(toby, v2, MARTES, LocalTime.of(12, 0), 120, "x"), AHORA);  
+        f.programar(new Cirugia(toby, v2, MARTES, LocalTime.of(12, 0), 120, "x"), AHORA);   // termina justo a las 14:00
 
-
+        // duración de 30 a 240 en tramos de 30
         Clinica d = nuevaClinica();
         String antesD = foto(d);
         esperaClinica("duración 0 < 30 (15 min)", () -> d.programar(
@@ -270,8 +277,8 @@ public class PruebasClinica {
         esperaClinica("duración 270 > 240", () -> d.programar(
                 new Cirugia(toby, v2, MARTES, LocalTime.of(9, 0), 270, "x"), AHORA));
         comprobar(foto(d).equals(antesD), "duración: la clínica no cambia");
-        d.programar(new Cirugia(toby, v2, MARTES, LocalTime.of(9, 0), 30, "x"), AHORA);     
-        d.programar(new Cirugia(luna, v2, MIERCOLES, LocalTime.of(9, 0), 240, "x"), AHORA); 
+        d.programar(new Cirugia(toby, v2, MARTES, LocalTime.of(9, 0), 30, "x"), AHORA);     // mínima
+        d.programar(new Cirugia(luna, v2, MIERCOLES, LocalTime.of(9, 0), 240, "x"), AHORA); // máxima
         comprobar(d.citasEntre(MARTES, MIERCOLES).size() == 2, "duraciones límite admitidas");
     }
 
@@ -285,9 +292,9 @@ public class PruebasClinica {
         esperaClinica("la misma mascota con el mismo veterinario el mismo día", () -> c.programar(
                 new Consulta(toby, v1, LUNES, LocalTime.of(11, 0), "x"), AHORA));
         comprobar(foto(c).equals(antes), "conflictos: la clínica no cambia");
-        c.programar(new Consulta(luna, v1, LUNES, LocalTime.of(9, 30), "x"), AHORA);   
+        c.programar(new Consulta(luna, v1, LUNES, LocalTime.of(9, 30), "x"), AHORA);   // justo después: sin solape
 
-       
+        // veterinario o mascota que no son de la clínica (aunque tengan el mismo código)
         Veterinario ajeno = new Veterinario("V1", "Laura Martín", Especialidad.GENERAL);
         Mascota ajena = new Mascota("M001", "Toby", "Ana García", Especie.PERRO, LocalDate.of(2020, 3, 15), 28000);
         Veterinario sinAlta = new Veterinario("V7", "Sin alta", Especialidad.GENERAL);
@@ -303,51 +310,52 @@ public class PruebasClinica {
                 new Consulta(sinAltaM, v1, MARTES, LocalTime.of(9, 0), "x"), AHORA));
         comprobar(foto(c).equals(antes2), "ajenos: la clínica no cambia");
 
-       
+        // cita ya terminada
         CitaVeterinaria hecha = new Consulta(misi, v1, MARTES, LocalTime.of(9, 0), "x");
         hecha.terminar(Resultado.ATENDIDA, "");
         esperaClinica("cita ya terminada", () -> c.programar(hecha, AHORA));
         comprobar(foto(c).equals(antes2), "terminada: la clínica no cambia");
 
-
+        // argumentos null
         esperaArgumento("cita null", () -> c.programar(null, AHORA));
         esperaArgumento("ahora null", () -> c.programar(
                 new Consulta(misi, v1, MARTES, LocalTime.of(9, 0), "x"), null));
         comprobar(foto(c).equals(antes2), "null: la clínica no cambia");
     }
 
-
+    // ------------------------------------------------------------ consultas
 
     private static void pruebasPrimerHueco() throws Exception {
         Clinica c = nuevaClinica();
-       
+        // sin citas: todos tienen hueco a las 9:00; empata el primero que se dio de alta que puede atender
         comprobar(c.veterinarioConPrimerHueco(Especialidad.GENERAL, LUNES, 30) == v1, "General: gana V1 (primero dado de alta)");
         comprobar(c.veterinarioConPrimerHueco(Especialidad.CIRUGIA, LUNES, 60) == v2, "Cirugía: solo V2");
         comprobar(c.veterinarioConPrimerHueco(Especialidad.EXOTICOS, LUNES, 45) == v3, "Exóticos: solo V3");
 
+        // V1 ocupa a las 9:00: para General, el hueco más temprano (9:00) es de V2
         c.programar(new Consulta(toby, v1, LUNES, LocalTime.of(9, 0), "x"), AHORA);
         comprobar(c.veterinarioConPrimerHueco(Especialidad.GENERAL, LUNES, 30) == v2, "General: V1 ocupado, gana V2");
-       
+        // V2 también ocupado a las 9:00; V3 libre
         c.programar(new Cirugia(luna, v2, LUNES, LocalTime.of(9, 0), 60, "x"), AHORA);
         comprobar(c.veterinarioConPrimerHueco(Especialidad.GENERAL, LUNES, 30) == v3, "General: gana V3");
-    
+        // todos ocupados a las 9:00: el hueco más temprano es 9:30 (V1)
         c.programar(new Consulta(kiwi, v3, LUNES, LocalTime.of(9, 0), "x"), AHORA);
         comprobar(c.veterinarioConPrimerHueco(Especialidad.GENERAL, LUNES, 30) == v1, "General: V1 queda libre a las 9:30");
-        
+        // con 45 min también gana V1 (9:30); V3 tendría hueco a las 9:45 y V2 a las 10:00
         comprobar(c.veterinarioConPrimerHueco(Especialidad.GENERAL, LUNES, 45) == v1, "45 min: gana V1 (9:30)");
 
-     
+        // domingo: la clínica cierra
         comprobar(c.veterinarioConPrimerHueco(Especialidad.GENERAL, DOMINGO, 30) == null, "domingo → null");
-   
+        // un día sin citas es otro día libre
         comprobar(c.veterinarioConPrimerHueco(Especialidad.GENERAL, MARTES, 30) == v1, "martes: gana V1");
 
-     
+        // sin hueco: Elena atiende Exóticos; con una cita a las 10:00 no cabe una duración de 600 min
         c.programar(new Consulta(kiwi, v3, MARTES, LocalTime.of(10, 0), "x"), AHORA);
         comprobar(c.veterinarioConPrimerHueco(Especialidad.EXOTICOS, MARTES, 600) == null, "sin hueco → null");
         comprobar(c.veterinarioConPrimerHueco(Especialidad.EXOTICOS, MARTES, 60) == v3, "con hueco → V3");
         comprobar(c.veterinarioConPrimerHueco(Especialidad.GENERAL, MARTES, 700) == null, "más que la jornada → null");
 
-
+        // argumentos inválidos
         esperaArgumento("especialidad null", () -> c.veterinarioConPrimerHueco(null, LUNES, 30));
         esperaArgumento("fecha null", () -> c.veterinarioConPrimerHueco(Especialidad.GENERAL, null, 30));
         esperaArgumento("duración 0", () -> c.veterinarioConPrimerHueco(Especialidad.GENERAL, LUNES, 0));
@@ -374,7 +382,7 @@ public class PruebasClinica {
         comprobar(c.citasEntre(SABADO, DOMINGO).isEmpty(), "fin de semana vacío");
         semana.clear();
         comprobar(c.citasEntre(LUNES, DOMINGO).size() == 5, "citasEntre devuelve una lista nueva");
-     
+        // el orden es por hora, no por veterinario: V3 a las 9:00 va antes que V1 a las 10:00
         Clinica o = nuevaClinica();
         o.programar(new Consulta(toby, v1, LUNES, LocalTime.of(10, 0), "x"), AHORA);
         o.programar(new Consulta(kiwi, v3, LUNES, LocalTime.of(9, 0), "x"), AHORA);
@@ -396,6 +404,8 @@ public class PruebasClinica {
         esperaArgumento("citasDe(null)", () -> c.citasDe(null));
         esperaArgumento("citasDe vacío", () -> c.citasDe(" "));
 
+        // lo terminado sale de las pendientes solo cuando la clínica lo mueve (Parte 2); aquí
+        // comprobamos que el historial no cuenta como pendiente
         CitaVeterinaria vieja = new Consulta(misi, v1, LocalDate.of(2026, 9, 1), LocalTime.of(10, 0), "x");
         vieja.terminar(Resultado.ATENDIDA, "");
         c.addHistorial(vieja);
@@ -408,7 +418,7 @@ public class PruebasClinica {
         Clinica c = nuevaClinica();
         CitaVeterinaria a = new Consulta(toby, v1, LUNES, LocalTime.of(9, 0), "x");
         CitaVeterinaria b = new Cirugia(toby, v2, MARTES, LocalTime.of(9, 0), 60, "x");
-        CitaVeterinaria d = new Consulta(kiwi, v3, DOMINGO.plusDays(1), LocalTime.of(9, 0), "x"); 
+        CitaVeterinaria d = new Consulta(kiwi, v3, DOMINGO.plusDays(1), LocalTime.of(9, 0), "x"); // lunes 26
         a.terminar(Resultado.ATENDIDA, "ok");
         b.terminar(Resultado.CANCELADA, "");
         d.terminar(Resultado.NO_PRESENTADO, "");
@@ -425,7 +435,7 @@ public class PruebasClinica {
         esperaArgumento("desde null", () -> c.historialEntre(null, LUNES));
     }
 
-
+    // ------------------------------------------------------------ euros
 
     private static void pruebasEuros() {
         comprobar(Clinica.euros(1250).equals("12,50 €"), "1250 → " + Clinica.euros(1250));

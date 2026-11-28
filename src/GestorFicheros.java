@@ -1,0 +1,200 @@
+import java.io.BufferedWriter;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Locale;
+
+public class GestorFicheros {
+
+    public static final String FICHERO = "clinica.dat";
+
+    private GestorFicheros() {
+    }
+
+    // ... aquí irán los métodos guardar y cargar de la Parte 2 ...
+
+    public static void escribirInforme(Clinica clinica, LocalDate desde, LocalDate hasta, Path fichero)
+            throws IOException, ArgumentoException {
+        if (clinica == null || desde == null || hasta == null || fichero == null) {
+            throw new ArgumentoException("Ningún argumento para generar el informe puede ser null.");
+        }
+        if (desde.isAfter(hasta)) {
+            throw new ArgumentoException("La fecha 'desde' no puede ser posterior a 'hasta'.");
+        }
+
+        ArrayList<CitaVeterinaria> citas = clinica.historialEntre(desde, hasta);
+
+        int atendidas = 0;
+        int noPresentados = 0;
+        int canceladas = 0;
+        int minutosTotales = 0;
+        int ingresosTotales = 0;
+
+        int numConsultas = 0;
+        int ingresosConsultas = 0;
+        int numCirugias = 0;
+        int ingresosCirugias = 0;
+
+        int[] citasPorEspecie = new int[Especie.values().length];
+
+        for (CitaVeterinaria c : citas) {
+            if (c.getResultado() == Resultado.ATENDIDA) {
+                atendidas++;
+                minutosTotales += c.getDuracion();
+                ingresosTotales += c.ingreso();
+
+                if (c instanceof Consulta) {
+                    numConsultas++;
+                    ingresosConsultas += c.ingreso();
+                } else if (c instanceof Cirugia) {
+                    numCirugias++;
+                    ingresosCirugias += c.ingreso();
+                }
+
+                Especie esp = c.getMascota().getEspecie();
+                citasPorEspecie[esp.ordinal()]++;
+            } else if (c.getResultado() == Resultado.NO_PRESENTADO) {
+                noPresentados++;
+            } else if (c.getResultado() == Resultado.CANCELADA) {
+                canceladas++;
+            }
+        }
+
+        double tasaNoPresentados = (atendidas + noPresentados) > 0
+                ? (noPresentados * 100.0) / (atendidas + noPresentados)
+                : 0.0;
+
+        int diasApertura = contarDiasApertura(desde, hasta);
+        int minutosJornada = Clinica.APERTURA.until(Clinica.CIERRE, java.time.temporal.ChronoUnit.MINUTES);
+        int capacidadTotalVet = diasApertura * minutosJornada;
+
+        // Mascota con más citas atendidas (en caso de empate, la primera dada de alta)
+        Mascota mejorMascota = null;
+        int maxCitasMascota = 0;
+        for (Mascota m : clinica.getMascotas()) {
+            int cuenta = 0;
+            for (CitaVeterinaria c : citas) {
+                if (c.getResultado() == Resultado.ATENDIDA && c.getMascota().equals(m)) {
+                    cuenta++;
+                }
+            }
+            if (cuenta > maxCitasMascota) {
+                maxCitasMascota = cuenta;
+                mejorMascota = m;
+            }
+        }
+
+        DateTimeFormatter fmt = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+        if (fichero.getParent() != null) {
+            Files.createDirectories(fichero.getParent());
+        }
+
+        try (BufferedWriter out = Files.newBufferedWriter(fichero)) {
+            out.write("INFORME DE ACTIVIDAD " + clinica.getNombre());
+            out.newLine();
+            out.write("Periodo: " + desde.format(fmt) + " a " + hasta.format(fmt));
+            out.newLine();
+            out.newLine();
+
+            out.write("RESUMEN");
+            out.newLine();
+            out.write(String.format("%-25s %d", "Citas atendidas", atendidas));
+            out.newLine();
+            out.write(String.format("%-25s %d", "No presentados", noPresentados));
+            out.newLine();
+            out.write(String.format("%-25s %d", "Canceladas", canceladas));
+            out.newLine();
+            out.write(String.format(Locale.forLanguageTag("es-ES"), "%-25s %.1f%%",
+                    "Tasa de no presentados", tasaNoPresentados));
+            out.newLine();
+            out.write(String.format("%-25s %s", "Tiempo atendido", formatearTiempo(minutosTotales)));
+            out.newLine();
+            out.write(String.format("%-25s %s", "INGRESOS", Clinica.euros(ingresosTotales)));
+            out.newLine();
+            out.newLine();
+
+            out.write("ACTIVIDAD POR VETERINARIO");
+            out.newLine();
+            out.write(String.format("%-6s %-18s %10s %12s %10s %12s",
+                    "Cód.", "Nombre", "Atendidas", "Tiempo", "Ocupación", "Ingresos"));
+            out.newLine();
+
+            for (Veterinario v : clinica.getVeterinarios()) {
+                int vetAtendidas = 0;
+                int vetMinutos = 0;
+                int vetIngresos = 0;
+                for (CitaVeterinaria c : citas) {
+                    if (c.getResultado() == Resultado.ATENDIDA && c.getVeterinario().equals(v)) {
+                        vetAtendidas++;
+                        vetMinutos += c.getDuracion();
+                        vetIngresos += c.ingreso();
+                    }
+                }
+                double ocupacion = capacidadTotalVet > 0
+                        ? (vetMinutos * 100.0) / capacidadTotalVet
+                        : 0.0;
+
+                out.write(String.format(Locale.forLanguageTag("es-ES"),
+                        "%-6s %-18s %10d %12s %9.1f%% %12s",
+                        v.getCodigo(),
+                        v.getNombre(),
+                        vetAtendidas,
+                        formatearTiempo(vetMinutos),
+                        ocupacion,
+                        Clinica.euros(vetIngresos)));
+                out.newLine();
+            }
+            out.newLine();
+
+            out.write("CITAS ATENDIDAS POR TIPO");
+            out.newLine();
+            out.write(String.format("%-15s %5d %12s", "Consulta", numConsultas, Clinica.euros(ingresosConsultas)));
+            out.newLine();
+            out.write(String.format("%-15s %5d %12s", "Cirugía", numCirugias, Clinica.euros(ingresosCirugias)));
+            out.newLine();
+            out.newLine();
+
+            out.write("CITAS ATENDIDAS POR ESPECIE");
+            out.newLine();
+            for (Especie e : Especie.values()) {
+                out.write(String.format("%-15s %5d", e.getNombre(), citasPorEspecie[e.ordinal()]));
+                out.newLine();
+            }
+            out.newLine();
+
+            out.write("MASCOTA CON MÁS CITAS ATENDIDAS");
+            out.newLine();
+            if (mejorMascota == null) {
+                out.write("Ninguna");
+            } else {
+                out.write(String.format("%s %s (%s) %s: %d %s",
+                        mejorMascota.getId(),
+                        mejorMascota.getNombre(),
+                        mejorMascota.getEspecie().getNombre(),
+                        mejorMascota.getPropietario(),
+                        maxCitasMascota,
+                        maxCitasMascota == 1 ? "cita" : "citas"));
+            }
+            out.newLine();
+        }
+    }
+
+    private static int contarDiasApertura(LocalDate desde, LocalDate hasta) {
+        int dias = 0;
+        for (LocalDate f = desde; !f.isAfter(hasta); f = f.plusDays(1)) {
+            if (Clinica.abre(f)) {
+                dias++;
+            }
+        }
+        return dias;
+    }
+
+    private static String formatearTiempo(int minutos) {
+        int h = minutos / 60;
+        int m = minutos % 60;
+        return String.format("%d h %02d min", h, m);
+    }
+}

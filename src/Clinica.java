@@ -5,24 +5,52 @@ import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.Comparator;
 
-
+/**
+ * Clínica veterinaria: guarda sus veterinarios (cada uno con su agenda), sus mascotas
+ * y el historial de citas terminadas, y aplica las normas del apartado 2 antes de
+ * delegar en la agenda de cada veterinario.
+ *
+ * <p>Invariante InvClinica(c):
+ * <ol>
+ *   <li>nombre no es null ni vacío.</li>
+ *   <li>No hay dos veterinarios con el mismo código ni dos mascotas con el mismo
+ *       identificador (sin distinguir mayúsculas).</li>
+ *   <li>Toda cita pendiente está en la agenda de su propio veterinario, que es uno de
+ *       los de la clínica, y su mascota es una de las de la clínica.</li>
+ * </ol>
+ *
+ * <p>La fecha y la hora actuales nunca se leen del reloj: se pasan como argumento
+ * (ahora, hoy) para que las pruebas no dependan del día en que se ejecutan.
+ *
+ * <p>Convención de errores: ClinicaException cuando la operación no está permitida por las
+ * normas o por el estado de las agendas; ArgumentoException cuando un argumento es null o
+ * imposible. Si una operación lanza una excepción, la clínica no cambia.
+ */
 public class Clinica {
 
-    
+    /** Hora de apertura de la clínica (de lunes a sábado). */
     public static final LocalTime APERTURA = LocalTime.of(9, 0);
-    
+    /** Hora de cierre de la clínica. */
     public static final LocalTime CIERRE = LocalTime.of(20, 0);
 
-    
+    /** Nombre de la clínica, sin espacios al principio ni al final. */
     private final String nombre;
-   
+    /** Veterinarios, en orden de alta. */
     private final ArrayList<Veterinario> veterinarios;
-    
+    /** Mascotas, en orden de alta. */
     private final ArrayList<Mascota> mascotas;
-    
+    /** Citas ya terminadas (atendidas, no presentadas y canceladas). */
     private final ArrayList<CitaVeterinaria> historial;
 
-
+    /**
+     * Crea una clínica sin veterinarios, mascotas ni historial.
+     *
+     * <p>Pre: nombre no es null ni vacío.<br>
+     * Post: getNombre() = nombre.trim() y las tres listas están vacías.
+     *
+     * @param nombre nombre de la clínica
+     * @throws ArgumentoException si el nombre es null o está vacío
+     */
     public Clinica(String nombre) throws ArgumentoException {
         if (nombre == null || nombre.isBlank()) {
             throw new ArgumentoException("El nombre de la clínica no puede ser nulo ni vacío.");
@@ -33,12 +61,24 @@ public class Clinica {
         this.historial = new ArrayList<>();
     }
 
-  
+    /**
+     * Pre: cierto. Post: r = nombre de la clínica. No lanza excepciones.
+     *
+     * @return el nombre
+     */
     public String getNombre() {
         return nombre;
     }
 
-
+    /**
+     * La clínica abre de lunes a sábado y cierra los domingos.
+     *
+     * <p>Pre: fecha no es null. Post: r ⇔ fecha no es domingo.
+     *
+     * @param fecha día que se consulta
+     * @return true si la clínica abre ese día
+     * @throws ArgumentoException si la fecha es null
+     */
     public static boolean abre(LocalDate fecha) throws ArgumentoException {
         if (fecha == null) {
             throw new ArgumentoException("La fecha no puede ser nula.");
@@ -46,7 +86,18 @@ public class Clinica {
         return fecha.getDayOfWeek() != DayOfWeek.SUNDAY;
     }
 
+    // ---------------------------------------------------------------- altas
 
+    /**
+     * Añade un veterinario a la clínica.
+     *
+     * <p>Pre: v no es null ∧ no hay otro veterinario con su código (sin distinguir mayúsculas).<br>
+     * Post: v queda al final de la lista de veterinarios; el resto no cambia.
+     *
+     * @param v veterinario nuevo
+     * @throws ArgumentoException si v es null
+     * @throws ClinicaException si ya existe un veterinario con ese código (la clínica no cambia)
+     */
     public void addVeterinario(Veterinario v) throws ClinicaException, ArgumentoException {
         if (v == null) {
             throw new ArgumentoException("El veterinario no puede ser nulo.");
@@ -57,7 +108,16 @@ public class Clinica {
         veterinarios.add(v);
     }
 
-  
+    /**
+     * Añade una mascota a la clínica.
+     *
+     * <p>Pre: m no es null ∧ no hay otra mascota con su identificador (sin distinguir mayúsculas).<br>
+     * Post: m queda al final de la lista de mascotas; el resto no cambia.
+     *
+     * @param m mascota nueva
+     * @throws ArgumentoException si m es null
+     * @throws ClinicaException si ya existe una mascota con ese identificador (la clínica no cambia)
+     */
     public void addMascota(Mascota m) throws ClinicaException, ArgumentoException {
         if (m == null) {
             throw new ArgumentoException("La mascota no puede ser nula.");
@@ -68,7 +128,15 @@ public class Clinica {
         mascotas.add(m);
     }
 
-  
+    /**
+     * Añade al historial una cita ya terminada, sin comprobar nada más. Se usa al cargar
+     * los datos y para preparar escenarios de prueba.
+     *
+     * <p>Pre: c no es null. Post: c queda al final del historial.
+     *
+     * @param c cita terminada
+     * @throws ArgumentoException si c es null
+     */
     public void addHistorial(CitaVeterinaria c) throws ArgumentoException {
         if (c == null) {
             throw new ArgumentoException("La cita no puede ser nula.");
@@ -76,6 +144,16 @@ public class Clinica {
         historial.add(c);
     }
 
+    // ---------------------------------------------------------------- búsquedas y copias
+
+    /**
+     * Pre: cierto.
+     * Post: r es el veterinario con ese código (sin distinguir mayúsculas ni espacios
+     * sobrantes), o null si no existe o el código es null. La clínica no cambia.
+     *
+     * @param codigo código buscado
+     * @return el veterinario, o null
+     */
     public Veterinario buscarVeterinario(String codigo) {
         if (codigo == null) {
             return null;
@@ -88,6 +166,14 @@ public class Clinica {
         return null;
     }
 
+    /**
+     * Pre: cierto.
+     * Post: r es la mascota con ese identificador (sin distinguir mayúsculas ni espacios
+     * sobrantes), o null si no existe o el identificador es null. La clínica no cambia.
+     *
+     * @param id identificador buscado
+     * @return la mascota, o null
+     */
     public Mascota buscarMascota(String id) {
         if (id == null) {
             return null;
@@ -100,22 +186,55 @@ public class Clinica {
         return null;
     }
 
- 
+    /**
+     * Post: r es una lista nueva con los veterinarios en orden de alta; modificarla no
+     * afecta a la clínica.
+     *
+     * @return copia de la lista de veterinarios
+     */
     public ArrayList<Veterinario> getVeterinarios() {
         return new ArrayList<>(veterinarios);
     }
 
-
+    /**
+     * Post: r es una lista nueva con las mascotas en orden de alta; modificarla no
+     * afecta a la clínica.
+     *
+     * @return copia de la lista de mascotas
+     */
     public ArrayList<Mascota> getMascotas() {
         return new ArrayList<>(mascotas);
     }
 
-
+    /**
+     * Post: r es una lista nueva con el historial en orden de inserción; modificarla no
+     * afecta a la clínica.
+     *
+     * @return copia del historial
+     */
     public ArrayList<CitaVeterinaria> getHistorial() {
         return new ArrayList<>(historial);
     }
 
+    // ---------------------------------------------------------------- programar
 
+    /**
+     * Programa una cita: comprueba que el veterinario y la mascota son de la clínica, que
+     * la cita está pendiente y que cumple las normas (comprobarNormas), y la reserva en la
+     * agenda del veterinario.
+     *
+     * <p>Pre: cita y ahora no son null ∧ la mascota y el veterinario de la cita son los de la
+     * clínica (el mismo objeto) ∧ la cita no está terminada ∧ cita.comprobarNormas(ahora) no
+     * falla ∧ la agenda del veterinario puede reservarla (sin solapes y sin que la mascota
+     * tenga otra cita ese día con él).<br>
+     * Post: la cita está en la agenda de su veterinario; el resto no cambia.
+     *
+     * @param cita  cita nueva
+     * @param ahora fecha y hora actuales
+     * @throws ArgumentoException si cita o ahora son null
+     * @throws ClinicaException si se incumple una norma o la agenda no admite la cita; el
+     *         mensaje explica el motivo y la clínica no cambia
+     */
     public void programar(CitaVeterinaria cita, LocalDateTime ahora)
             throws ClinicaException, ArgumentoException {
         if (cita == null) {
@@ -143,6 +262,24 @@ public class Clinica {
         }
     }
 
+    // ---------------------------------------------------------------- consultas
+
+    /**
+     * Veterinario con el hueco más temprano para una especialidad, una fecha y una duración.
+     * Solo cuentan los veterinarios que pueden atender la especialidad. Si dos tienen el hueco
+     * a la misma hora, gana el que se dio de alta primero.
+     *
+     * <p>Pre: e y fecha no son null ∧ duracion > 0.<br>
+     * Post: r es el veterinario que puede atender e y cuya agenda tiene el primer hueco de
+     * duracion minutos más temprano ese día; r = null si ninguno tiene hueco o si la fecha es
+     * domingo. La clínica no cambia.
+     *
+     * @param e        especialidad exigida
+     * @param fecha    día de la cita
+     * @param duracion duración en minutos
+     * @return el veterinario, o null
+     * @throws ArgumentoException si se incumple la precondición
+     */
     public Veterinario veterinarioConPrimerHueco(Especialidad e, LocalDate fecha, int duracion)
             throws ArgumentoException {
         if (e == null) {
@@ -172,6 +309,18 @@ public class Clinica {
         return mejor;
     }
 
+    /**
+     * Citas pendientes de todos los veterinarios con fecha en [desde, hasta].
+     *
+     * <p>Pre: desde y hasta no son null ∧ desde ≤ hasta.<br>
+     * Post: r es una lista nueva con esas citas ordenadas por fecha y hora de inicio. La
+     * clínica no cambia.
+     *
+     * @param desde primer día (incluido)
+     * @param hasta último día (incluido)
+     * @return lista nueva de citas pendientes
+     * @throws ArgumentoException si se incumple la precondición
+     */
     public ArrayList<CitaVeterinaria> citasEntre(LocalDate desde, LocalDate hasta)
             throws ArgumentoException {
         ArrayList<CitaVeterinaria> resultado = new ArrayList<>();
@@ -186,6 +335,17 @@ public class Clinica {
         return resultado;
     }
 
+    /**
+     * Citas pendientes de una mascota en todas las agendas.
+     *
+     * <p>Pre: idMascota no es null ni vacío.<br>
+     * Post: r es una lista nueva con las citas pendientes de esa mascota ordenadas por fecha y
+     * hora de inicio (vacía si no tiene ninguna o no existe). La clínica no cambia.
+     *
+     * @param idMascota identificador de la mascota
+     * @return lista nueva de citas pendientes
+     * @throws ArgumentoException si el identificador es null o está vacío
+     */
     public ArrayList<CitaVeterinaria> citasDe(String idMascota) throws ArgumentoException {
         if (idMascota == null || idMascota.isBlank()) {
             throw new ArgumentoException("El identificador de la mascota no puede ser nulo ni vacío.");
@@ -204,6 +364,17 @@ public class Clinica {
         return resultado;
     }
 
+    /**
+     * Citas del historial con fecha en [desde, hasta], en el orden del historial.
+     *
+     * <p>Pre: desde y hasta no son null ∧ desde ≤ hasta.<br>
+     * Post: r es una lista nueva con esas citas. La clínica no cambia.
+     *
+     * @param desde primer día (incluido)
+     * @param hasta último día (incluido)
+     * @return lista nueva de citas del historial
+     * @throws ArgumentoException si se incumple la precondición
+     */
     public ArrayList<CitaVeterinaria> historialEntre(LocalDate desde, LocalDate hasta)
             throws ArgumentoException {
         if (desde == null || hasta == null) {
@@ -221,13 +392,23 @@ public class Clinica {
         return resultado;
     }
 
-
+    /** Ordena por fecha y hora de inicio (el orden es estable: empata por orden de veterinario). */
     private static void ordenar(ArrayList<CitaVeterinaria> citas) {
         citas.sort(Comparator.comparing(CitaVeterinaria::getFecha)
                 .thenComparing(CitaVeterinaria::getInicio));
     }
 
+    // ---------------------------------------------------------------- formato
 
+    /**
+     * Da formato a un importe en céntimos: 1250 → "12,50 €".
+     *
+     * <p>Pre: cierto. Post: r = importe en euros con coma decimal y dos decimales, seguido de
+     * " €"; los importes negativos llevan "-" delante.
+     *
+     * @param centimos importe en céntimos
+     * @return el importe formateado
+     */
     public static String euros(int centimos) {
         long abs = Math.abs((long) centimos);
         String signo = centimos < 0 ? "-" : "";

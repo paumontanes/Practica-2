@@ -430,28 +430,40 @@ public class Main {
                 }
 
 
+
             } else if (opcion == 9) {
 
-                try {
-                    Especialidad e = Especialidad.valueOf(
-                            IO.readln("Especialidad (GENERAL, CIRUGIA, EXOTICOS): ").toUpperCase());
-                    LocalDate fecha = LocalDate.parse(IO.readln("Fecha (AAAA-MM-DD): "));
-                    int duracion = Integer.parseInt(IO.readln("Duración: "));
+                boolean correcto = false;
 
-                    Veterinario v = clinica.veterinarioConPrimerHueco(e, fecha, duracion);
+                while (!correcto) {
+                    try {
+                        Especialidad e = Especialidad.valueOf(
+                                IO.readln("Especialidad (GENERAL, CIRUGIA, EXOTICOS): ").toUpperCase());
 
-                    if (v == null) {
-                        IO.println("No hay huecos disponibles");
-                    } else {
-                        IO.println("Veterinario: " + v.getNombre());
-                        IO.println("Hora: " + v.getAgenda().primerHueco(fecha, duracion));
-                    }
+                        LocalDate fecha = LocalDate.parse(
+                                IO.readln("Fecha (AAAA-MM-DD): "));
 
-                } catch (Exception e) {
-                    IO.println("Datos incorrectos: " + e.getMessage());
-                }
+                        int duracion = Integer.parseInt(IO.readln("Duración: "));
 
-            } else if (opcion == 10) {
+                        Veterinario v = clinica.veterinarioConPrimerHueco(e, fecha, duracion);
+
+                        if (v == null) {
+                            IO.println("No hay huecos disponibles");
+                        } else {
+                            IO.println("Veterinario: " + v.getNombre());
+                            IO.println("Hora: " + v.getAgenda().primerHueco(fecha, duracion));
+                        }
+
+                        correcto = true;
+
+                    } catch (IllegalArgumentException e) {
+                        IO.println("Dato incorrecto. Inténtalo otra vez");
+
+                    } catch (Exception e) {
+                        IO.println("Error: " + e.getMessage());
+                        correcto = true;
+                    }}
+                } else if (opcion == 10) {
 
                 String id = IO.readln("Identificador de la mascota: ");
                 boolean encontrada = false;

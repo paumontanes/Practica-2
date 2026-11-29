@@ -459,6 +459,9 @@ public class Main {
                     } catch (IllegalArgumentException e) {
                         IO.println("Dato incorrecto. Inténtalo otra vez");
 
+                    } catch (java.time.format.DateTimeParseException e) {
+                        IO.println("Fecha incorrecta. Inténtalo otra vez");
+
                     } catch (Exception e) {
                         IO.println("Error: " + e.getMessage());
                         correcto = true;

@@ -349,10 +349,66 @@ public class Main {
                     }
                 }
 
-            } else if (opcion >= 7 && opcion <= 11) {
+
+            } else if (opcion == 7) {
+
+                boolean correcto = false;
+
+                while (!correcto) {
+                    try {
+                        String codigo = IO.readln("Código del veterinario: ");
+                        String id = IO.readln("Identificador de la mascota: ");
+
+                        LocalDate fecha = LocalDate.parse(
+                                IO.readln("Fecha de la cita (AAAA-MM-DD): "));
+
+                        String notas = IO.readln("Notas de la consulta: ");
+
+                        CitaVeterinaria cita = clinica.atender(
+                                codigo, id, fecha, notas, LocalDateTime.now());
+
+                        IO.println("Cita atendida correctamente");
+                        IO.println("Ingreso: " + Clinica.euros(cita.ingreso()));
+
+                        correcto = true;
+
+                    } catch (ClinicaException e) {
+                        IO.println(e.getMessage());
+                        correcto = true;
+
+                    } catch (Exception e) {
+                        IO.println("Datos incorrectos. Inténtalo otra vez");
+                    }
+                }
+
+            } else if (opcion == 8) {
+
+                boolean correcto = false;
+
+                while (!correcto) {
+                    try {
+                        String codigo = IO.readln("Código del veterinario: ");
+                        String id = IO.readln("Identificador de la mascota: ");
+
+                        LocalDate fecha = LocalDate.parse(
+                                IO.readln("Fecha de la cita (AAAA-MM-DD): "));
+
+                        clinica.noPresentado(codigo, id, fecha, LocalDateTime.now());
+
+                        IO.println("Cita marcada como no presentada");
+                        correcto = true;
+
+                    } catch (ClinicaException e) {
+                        IO.println(e.getMessage());
+                        correcto = true;
+
+                    } catch (Exception e) {
+                        IO.println("Datos incorrectos. Inténtalo otra vez");
+                    }
+                }
+
+            } else if (opcion >= 9 && opcion <= 11) {
                 IO.println("Has elegido la opción " + opcion);
-
-
 
 
             } else {

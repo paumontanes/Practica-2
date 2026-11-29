@@ -157,6 +157,19 @@ public class Main {
             clinica.addVeterinario(new Veterinario(
                     "V3", "Elena Sanz", Especialidad.EXOTICOS));
 
+            clinica.addMascota(new Mascota("M001", "Toby", "Ana García",
+                    Especie.PERRO, LocalDate.of(2020, 3, 15), 28000));
+
+            clinica.addMascota(new Mascota("M002", "Misi", "Bruno López",
+                    Especie.GATO, LocalDate.of(2022, 6, 1), 4000));
+
+            clinica.addMascota(new Mascota("M003", "Kiwi", "Carla Ruiz",
+                    Especie.EXOTICO, LocalDate.of(2024, 1, 10), 1800));
+
+            clinica.addMascota(new Mascota("M004", "Luna", "Diego Martín",
+                    Especie.PERRO, LocalDate.of(2025, 2, 20), 8000));
+
+
         } catch (ClinicaException e) {
             IO.println(e.getMessage());
             return;
@@ -183,10 +196,15 @@ public class Main {
             for (Veterinario v : clinica.getVeterinarios()) {
                 IO.println(v);
             }
-            } else if (opcion >= 2 && opcion <= 11) {
+            } else if (opcion == 2) {
+            for (Mascota m : clinica.getMascotas()) {
+                IO.println(m);
+            }
+        } else if (opcion >= 3 && opcion <= 11) {
             IO.println("Has elegido la opción " + opcion);
 
-            } else {
+
+        } else {
                 IO.println("Opción no válida");
             }
         }

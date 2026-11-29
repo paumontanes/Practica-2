@@ -1,5 +1,7 @@
 import java.io.BufferedWriter;
 import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
@@ -14,7 +16,96 @@ public class GestorFicheros {
     private GestorFicheros() {
     }
 
-    // ... aquí irán los métodos guardar y cargar de la Parte 2 ...
+    /**
+     * Guarda los datos de la clínica en el fichero clinica.dat del directorio indicado, con un
+     * único ObjectOutputStream. Escribe, en este orden: la lista de veterinarios (con su agenda y
+     * sus citas pendientes), la lista de mascotas y el historial. Se usa un único flujo para que
+     * se conserven las referencias compartidas: las citas apuntan a los mismos objetos Mascota y
+     * Veterinario que las listas. El nombre de la clínica no se guarda.
+     *
+     * <p>Pre: clinica y directorio no son null.<br>
+     * Post: el directorio existe y contiene clinica.dat con los datos de la clínica; la clínica no
+     * cambia.
+     *
+     * @param clinica   clínica que se guarda
+     * @param directorio directorio donde se escribe clinica.dat (se crea si no existe)
+     * @throws IOException si falla la escritura
+     * @throws ArgumentoException si clinica o directorio son null
+     */
+    public static void guardar(Clinica clinica, Path directorio)
+            throws IOException, ArgumentoException {
+        if (clinica == null || directorio == null) {
+            throw new ArgumentoException("La clínica y el directorio no pueden ser null.");
+        }
+        Files.createDirectories(directorio);
+        try (ObjectOutputStream out =
+                     new ObjectOutputStream(Files.newOutputStream(directorio.resolve(FICHERO)))) {
+            out.writeObject(clinica.getVeterinarios());
+            out.writeObject(clinica.getMascotas());
+            out.writeObject(clinica.getHistorial());
+        }
+    }
+
+    /**
+     * Carga una clínica de clinica.dat con un único ObjectInputStream, leyendo en el mismo orden
+     * que guardar, y la reconstruye con addVeterinario, addMascota y addHistorial.
+     *
+     * <p>Pre: nombre no es null ni vacío ∧ directorio no es null ∧ existe directorio/clinica.dat y
+     * contiene una clínica guardada por esta versión del programa.<br>
+     * Post: r es una clínica con ese nombre, los mismos veterinarios (con sus agendas), mascotas e
+     * historial que se guardaron; cada cita apunta a los mismos objetos Mascota y Veterinario que
+     * las listas de r.
+     *
+     * @param nombre    nombre de la clínica (no se guarda en el fichero)
+     * @param directorio directorio donde está clinica.dat
+     * @return la clínica cargada
+     * @throws IOException si falla la lectura o el fichero no existe
+     * @throws ClinicaException si el fichero no contiene una clínica (clase desconocida, objeto
+     *         de otro tipo o datos incoherentes)
+     * @throws ArgumentoException si nombre o directorio no son válidos
+     */
+    public static Clinica cargar(String nombre, Path directorio)
+            throws IOException, ClinicaException, ArgumentoException {
+        if (nombre == null || nombre.isBlank() || directorio == null) {
+            throw new ArgumentoException("El nombre y el directorio no pueden ser null ni vacíos.");
+        }
+        Path fichero = directorio.resolve(FICHERO);
+        Object veterinarios;
+        Object mascotas;
+        Object historial;
+        try (ObjectInputStream in = new ObjectInputStream(Files.newInputStream(fichero))) {
+            veterinarios = in.readObject();
+            mascotas = in.readObject();
+            historial = in.readObject();
+        } catch (ClassNotFoundException e) {
+            throw new ClinicaException("El fichero " + FICHERO + " no contiene una clínica: "
+                    + "clase desconocida " + e.getMessage());
+        }
+        if (!(veterinarios instanceof ArrayList<?>) || !(mascotas instanceof ArrayList<?>)
+                || !(historial instanceof ArrayList<?>)) {
+            throw new ClinicaException("El fichero " + FICHERO + " no contiene una clínica");
+        }
+        Clinica clinica = new Clinica(nombre);
+        for (Object o : (ArrayList<?>) veterinarios) {
+            if (!(o instanceof Veterinario)) {
+                throw new ClinicaException("El fichero " + FICHERO + " no contiene veterinarios válidos");
+            }
+            clinica.addVeterinario((Veterinario) o);
+        }
+        for (Object o : (ArrayList<?>) mascotas) {
+            if (!(o instanceof Mascota)) {
+                throw new ClinicaException("El fichero " + FICHERO + " no contiene mascotas válidas");
+            }
+            clinica.addMascota((Mascota) o);
+        }
+        for (Object o : (ArrayList<?>) historial) {
+            if (!(o instanceof CitaVeterinaria)) {
+                throw new ClinicaException("El fichero " + FICHERO + " no contiene un historial válido");
+            }
+            clinica.addHistorial((CitaVeterinaria) o);
+        }
+        return clinica;
+    }
 
     public static void escribirInforme(Clinica clinica, LocalDate desde, LocalDate hasta, Path fichero)
             throws IOException, ArgumentoException {

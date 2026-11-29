@@ -68,7 +68,7 @@ public class GestorFicheros {
                 : 0.0;
 
         int diasApertura = contarDiasApertura(desde, hasta);
-        int minutosJornada = Clinica.APERTURA.until(Clinica.CIERRE, java.time.temporal.ChronoUnit.MINUTES);
+        int minutosJornada = (int) Clinica.APERTURA.until(Clinica.CIERRE, java.time.temporal.ChronoUnit.MINUTES);
         int capacidadTotalVet = diasApertura * minutosJornada;
 
         // Mascota con más citas atendidas (en caso de empate, la primera dada de alta)
@@ -182,7 +182,7 @@ public class GestorFicheros {
         }
     }
 
-    private static int contarDiasApertura(LocalDate desde, LocalDate hasta) {
+    private static int contarDiasApertura(LocalDate desde, LocalDate hasta) throws ArgumentoException {
         int dias = 0;
         for (LocalDate f = desde; !f.isAfter(hasta); f = f.plusDays(1)) {
             if (Clinica.abre(f)) {

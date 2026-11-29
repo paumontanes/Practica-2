@@ -143,7 +143,30 @@ public class Main {
         pruebasHuecos();
 
         IO.println("Todas las pruebas del Hito 1 han pasado.");
-        mostrarMenu();
+
+        int opcion = -1;
+
+        while (opcion != 0) {
+            mostrarMenu();
+
+            String entrada = IO.readln("Elige una opción: ");
+
+            try {
+                opcion = Integer.parseInt(entrada);
+            } catch (NumberFormatException e) {
+                IO.println("Debes introducir un número");
+                continue;
+            }
+
+            if (opcion == 0) {
+                IO.println("Saliendo del programa...");
+            } else if (opcion >= 1 && opcion <= 11) {
+                IO.println("Has elegido la opción " + opcion);
+            } else {
+                IO.println("Opción no válida");
+            }
+        }
+
 
     }
 

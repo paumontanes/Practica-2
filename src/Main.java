@@ -407,8 +407,59 @@ public class Main {
                     }
                 }
 
-            } else if (opcion >= 9 && opcion <= 11) {
-                IO.println("Has elegido la opción " + opcion);
+
+            } else if (opcion == 9) {
+
+                try {
+                    Especialidad e = Especialidad.valueOf(
+                            IO.readln("Especialidad (GENERAL, CIRUGIA, EXOTICOS): ").toUpperCase());
+                    LocalDate fecha = LocalDate.parse(IO.readln("Fecha (AAAA-MM-DD): "));
+                    int duracion = Integer.parseInt(IO.readln("Duración: "));
+
+                    Veterinario v = clinica.veterinarioConPrimerHueco(e, fecha, duracion);
+
+                    if (v == null) {
+                        IO.println("No hay huecos disponibles");
+                    } else {
+                        IO.println("Veterinario: " + v.getNombre());
+                        IO.println("Hora: " + v.getAgenda().primerHueco(fecha, duracion));
+                    }
+
+                } catch (Exception e) {
+                    IO.println("Datos incorrectos: " + e.getMessage());
+                }
+
+            } else if (opcion == 10) {
+
+                String id = IO.readln("Identificador de la mascota: ");
+                boolean encontrada = false;
+
+                for (CitaVeterinaria c : clinica.getHistorial()) {
+                    if (c.getMascota().getId().equals(id)) {
+                        IO.println(c);
+                        encontrada = true;
+                    }
+                }
+
+                if (!encontrada) {
+                    IO.println("No hay historial");
+                }
+
+            } else if (opcion == 11) {
+
+                try {
+                    LocalDate desde = LocalDate.parse(IO.readln("Fecha inicial (AAAA-MM-DD): "));
+                    LocalDate hasta = LocalDate.parse(IO.readln("Fecha final (AAAA-MM-DD): "));
+
+                    GestorFicheros.escribirInforme(clinica, desde, hasta,
+                            java.nio.file.Path.of("datos", "informe.txt"));
+
+                    IO.println("Informe guardado en datos/informe.txt");
+
+                } catch (Exception e) {
+                    IO.println("Error: " + e.getMessage());
+                }
+
 
 
             } else {

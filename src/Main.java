@@ -1,6 +1,7 @@
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
+import java.time.LocalDateTime;
 
 public class Main {
 
@@ -200,11 +201,161 @@ public class Main {
             for (Mascota m : clinica.getMascotas()) {
                 IO.println(m);
             }
-        } else if (opcion >= 3 && opcion <= 11) {
-            IO.println("Has elegido la opción " + opcion);
+
+            } else if (opcion == 3) {
+
+                boolean correcto = false;
+
+                while (!correcto) {
+                    try {
+                        String id = IO.readln("Identificador: ");
+                        String nombre = IO.readln("Nombre: ");
+                        String propietario = IO.readln("Propietario: ");
+
+                        String tipo = IO.readln("Especie (PERRO, GATO, EXOTICO): ");
+                        Especie especie = Especie.valueOf(tipo.toUpperCase());
+
+                        String fecha = IO.readln("Nacimiento (AAAA-MM-DD): ");
+                        LocalDate nacimiento = LocalDate.parse(fecha);
+
+                        int peso = Integer.parseInt(IO.readln("Peso en gramos: "));
+
+                        Mascota mascotaNueva = new Mascota(
+                                id, nombre, propietario, especie, nacimiento, peso);
+
+                        clinica.addMascota(mascotaNueva);
+
+                        IO.println("Mascota añadida correctamente");
+                        correcto = true;
+
+                    } catch (Exception e) {
+                        IO.println("Datos incorrectos: " + e.getMessage());
+                        IO.println("Vuelve a intentarlo");
+                    }
+                }
+
+            } else if (opcion == 4) {
+
+                boolean correcto = false;
+
+                while (!correcto) {
+                    try {
+                        String codigo = IO.readln("Código del veterinario: ");
+                        Veterinario v = clinica.buscarVeterinario(codigo);
+
+                        if (v == null) {
+                            IO.println("Veterinario no encontrado");
+                        } else {
+                            String textoFecha = IO.readln("Fecha (AAAA-MM-DD): ");
+                            LocalDate fechaAgenda = LocalDate.parse(textoFecha);
+
+                            for (Cita c : v.getAgenda().getCitasDel(fechaAgenda)) {
+                                IO.println(c);
+                            }
+
+                            IO.println("Tiempo libre: " +
+                                    v.getAgenda().getTiempoLibre(fechaAgenda) + " minutos");
+
+                            correcto = true;
+                        }
+
+                    } catch (Exception e) {
+                        IO.println("Datos incorrectos: " + e.getMessage());
+                    }
+                }
 
 
-        } else {
+            } else if (opcion == 5) {
+
+                boolean correcto = false;
+
+                while (!correcto) {
+                    try {
+                        String tipo = IO.readln("Tipo (1 Consulta, 2 Cirugía): ");
+                        String codigo = IO.readln("Código del veterinario: ");
+                        String id = IO.readln("Identificador de la mascota: ");
+
+                        Veterinario v = clinica.buscarVeterinario(codigo);
+                        Mascota m = clinica.buscarMascota(id);
+
+                        if (v == null || m == null) {
+                            IO.println("Veterinario o mascota no encontrados");
+                            continue;
+                        }
+
+                        LocalDate fecha = LocalDate.parse(
+                                IO.readln("Fecha (AAAA-MM-DD): "));
+
+                        LocalTime hora = LocalTime.parse(
+                                IO.readln("Hora (HH:mm): "));
+
+                        CitaVeterinaria citaNueva;
+
+                        if (tipo.equals("1")) {
+                            String motivo = IO.readln("Motivo: ");
+                            citaNueva = new Consulta(m, v, fecha, hora, motivo);
+
+                        } else if (tipo.equals("2")) {
+                            int duracion = Integer.parseInt(
+                                    IO.readln("Duración en minutos: "));
+
+                            String intervencion = IO.readln("Intervención: ");
+
+                            citaNueva = new Cirugia(m, v, fecha, hora,
+                                    duracion, intervencion);
+
+                        } else {
+                            IO.println("Tipo incorrecto");
+                            continue;
+                        }
+
+                        clinica.programar(citaNueva, LocalDateTime.now());
+
+                        IO.println("Cita reservada correctamente");
+                        correcto = true;
+
+                    } catch (ClinicaException e) {
+                        IO.println(e.getMessage());
+                        correcto = true;
+
+                    } catch (Exception e) {
+                        IO.println("Datos incorrectos. Inténtalo otra vez");
+                    }
+                }
+
+            } else if (opcion == 6) {
+
+                boolean correcto = false;
+
+                while (!correcto) {
+                    try {
+                        String codigo = IO.readln("Código del veterinario: ");
+                        String id = IO.readln("Identificador de la mascota: ");
+
+                        LocalDate fecha = LocalDate.parse(
+                                IO.readln("Fecha de la cita (AAAA-MM-DD): "));
+
+                        clinica.cancelar(codigo, id, fecha, LocalDateTime.now());
+
+                        IO.println("Cita cancelada correctamente");
+                        correcto = true;
+
+                    } catch (ClinicaException e) {
+                        IO.println(e.getMessage());
+                        correcto = true;
+
+                    } catch (Exception e) {
+                        IO.println("Datos incorrectos. Inténtalo otra vez");
+                    }
+                }
+
+            } else if (opcion >= 7 && opcion <= 11) {
+                IO.println("Has elegido la opción " + opcion);
+
+
+
+
+            } else {
                 IO.println("Opción no válida");
             }
         }

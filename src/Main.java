@@ -220,9 +220,9 @@ public class Main {
                 IO.println(v);
             }
             } else if (opcion == 2) {
-            for (Mascota m : clinica.getMascotas()) {
-                IO.println(m);
-            }
+                for (Mascota m : clinica.getMascotas()) {
+                    IO.println(m + ", edad: " + m.getEdad(LocalDate.now()) + " años");
+                }
 
             } else if (opcion == 3) {
 
@@ -478,8 +478,7 @@ public class Main {
                             Path.of("datos", "informe_" + desde + "_" + hasta + ".txt"));
 
 
-                    IO.println("Informe guardado en datos/informe.txt");
-
+                    IO.println("Informe guardado en datos/informe_" + desde + "_" + hasta + ".txt");
                 } catch (Exception e) {
                     IO.println("Error: " + e.getMessage());
                 }

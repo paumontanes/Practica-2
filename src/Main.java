@@ -144,6 +144,25 @@ public class Main {
 
         IO.println("Todas las pruebas del Hito 1 han pasado.");
 
+
+        Clinica clinica = new Clinica("Clínica Veterinaria");
+
+        try {
+            clinica.addVeterinario(new Veterinario(
+                    "V1", "Laura Martín", Especialidad.GENERAL));
+
+            clinica.addVeterinario(new Veterinario(
+                    "V2", "Pablo Ortega", Especialidad.CIRUGIA));
+
+            clinica.addVeterinario(new Veterinario(
+                    "V3", "Elena Sanz", Especialidad.EXOTICOS));
+
+        } catch (ClinicaException e) {
+            IO.println(e.getMessage());
+            return;
+        }
+
+
         int opcion = -1;
 
         while (opcion != 0) {
@@ -160,8 +179,13 @@ public class Main {
 
             if (opcion == 0) {
                 IO.println("Saliendo del programa...");
-            } else if (opcion >= 1 && opcion <= 11) {
-                IO.println("Has elegido la opción " + opcion);
+            } else if (opcion == 1) {
+            for (Veterinario v : clinica.getVeterinarios()) {
+                IO.println(v);
+            }
+            } else if (opcion >= 2 && opcion <= 11) {
+            IO.println("Has elegido la opción " + opcion);
+
             } else {
                 IO.println("Opción no válida");
             }

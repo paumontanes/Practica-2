@@ -148,6 +148,61 @@ public class PruebasPolimorfismo {
 
         System.out.println("Prueba de retraso correcta");
 
+        // Comprobamos que la clínica no permite citas los domingos.
+        boolean errorDomingo = false;
+
+        try {
+            CitaVeterinaria consultaDomingo = new Consulta(
+                    mascota, veterinario, LocalDate.of(2026, 12, 6),
+                    LocalTime.of(10, 0), "Revisión");
+
+            consultaDomingo.comprobarNormas(ahora);
+
+        } catch (ClinicaException e) {
+            errorDomingo = true;
+        }
+
+        if (!errorDomingo) {
+            throw new AssertionError("Se permitió una cita en domingo");
+        }
+
+        System.out.println("Prueba de domingo correcta");
+
+        // Comprobamos que no se permiten citas antes de las 9:00.
+        boolean errorHorario = false;
+
+        try {
+            CitaVeterinaria consultaTemprana = new Consulta(
+                    mascota, veterinario, fecha,
+                    LocalTime.of(8, 30), "Revisión");
+
+            consultaTemprana.comprobarNormas(ahora);
+
+        } catch (ClinicaException e) {
+            errorHorario = true;
+        }
+
+        if (!errorHorario) {
+            throw new AssertionError("Se permitió una cita fuera del horario");
+        }
+
+        System.out.println("Prueba de horario correcta");
+
+        // Comprobamos que el veterinario tenga la especialidad necesaria.
+        boolean errorEspecialidad = false;
+
+        try {
+            consultaExotico.comprobarNormas(ahora);
+        } catch (ClinicaException e) {
+            errorEspecialidad = true;
+        }
+
+        if (!errorEspecialidad) {
+            throw new AssertionError("Se permitió una especialidad incorrecta");
+        }
+
+        System.out.println("Prueba de especialidad correcta");
+
     }
 
 

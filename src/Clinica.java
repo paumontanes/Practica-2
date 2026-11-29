@@ -262,6 +262,155 @@ public class Clinica {
         }
     }
 
+    // ---------------------------------------------------------------- desenlaces
+
+    /**
+     * Cancela una cita pendiente antes de que empiece: la quita de la agenda de su veterinario,
+     * la termina con el resultado CANCELADA (sin notas), la añade al historial y la devuelve.
+     * Una cita empieza en el instante de su hora de inicio: desde ese momento ya no se puede cancelar.
+     *
+     * <p>Pre: los argumentos no son null (ni codigoVet ni idMascota vacíos) ∧ existen el veterinario
+     * y la mascota ∧ el veterinario tiene una cita pendiente de esa mascota en esa fecha ∧
+     * ahora es anterior al inicio de la cita.<br>
+     * Post: la cita ya no está en la agenda, está al final del historial con resultado CANCELADA
+     * y es la que se devuelve; el resto no cambia.
+     *
+     * @param codigoVet código del veterinario
+     * @param idMascota identificador de la mascota
+     * @param fecha     día de la cita
+     * @param ahora     fecha y hora actuales
+     * @return la cita cancelada
+     * @throws ArgumentoException si algún argumento es null o está vacío
+     * @throws ClinicaException si no existe la cita o ya ha empezado (la clínica no cambia)
+     */
+    public CitaVeterinaria cancelar(String codigoVet, String idMascota, LocalDate fecha,
+                                    LocalDateTime ahora) throws ClinicaException, ArgumentoException {
+        CitaVeterinaria cita = buscarPendiente(codigoVet, idMascota, fecha, ahora);
+        if (haEmpezado(cita, ahora)) {
+            throw new ClinicaException("No se puede cancelar una cita que ya ha empezado");
+        }
+        terminarYArchivar(cita, Resultado.CANCELADA, "");
+        return cita;
+    }
+
+    /**
+     * Atiende una cita que ya ha empezado: la quita de la agenda, la termina con el resultado
+     * ATENDIDA y las notas del veterinario (pueden estar vacías), la añade al historial y la devuelve.
+     * Es la única cita que se cobra: su ingreso() es su precio.
+     *
+     * <p>Pre: los argumentos no son null (ni codigoVet ni idMascota vacíos) ∧ existen el veterinario
+     * y la mascota ∧ el veterinario tiene una cita pendiente de esa mascota en esa fecha ∧
+     * la cita ya ha empezado (ahora ≥ inicio).<br>
+     * Post: la cita ya no está en la agenda, está al final del historial con resultado ATENDIDA
+     * y esas notas, y es la que se devuelve; el resto no cambia.
+     *
+     * @param codigoVet código del veterinario
+     * @param idMascota identificador de la mascota
+     * @param fecha     día de la cita
+     * @param notas     notas de la consulta o la intervención
+     * @param ahora     fecha y hora actuales
+     * @return la cita atendida
+     * @throws ArgumentoException si algún argumento es null o está vacío (las notas pueden estar vacías)
+     * @throws ClinicaException si no existe la cita o aún no ha empezado (la clínica no cambia)
+     */
+    public CitaVeterinaria atender(String codigoVet, String idMascota, LocalDate fecha,
+                                   String notas, LocalDateTime ahora)
+            throws ClinicaException, ArgumentoException {
+        if (notas == null) {
+            throw new ArgumentoException("Las notas no pueden ser nulas.");
+        }
+        CitaVeterinaria cita = buscarPendiente(codigoVet, idMascota, fecha, ahora);
+        if (!haEmpezado(cita, ahora)) {
+            throw new ClinicaException("No se puede atender una cita que aún no ha empezado");
+        }
+        terminarYArchivar(cita, Resultado.ATENDIDA, notas);
+        return cita;
+    }
+
+    /**
+     * Marca una cita como no presentada porque la mascota no ha acudido: la quita de la agenda,
+     * la termina con el resultado NO_PRESENTADO (sin notas), la añade al historial y la devuelve.
+     * No se cobra, pero cuenta en las estadísticas.
+     *
+     * <p>Pre: los argumentos no son null (ni codigoVet ni idMascota vacíos) ∧ existen el veterinario
+     * y la mascota ∧ el veterinario tiene una cita pendiente de esa mascota en esa fecha ∧
+     * la cita ya ha empezado (ahora ≥ inicio).<br>
+     * Post: la cita ya no está en la agenda, está al final del historial con resultado
+     * NO_PRESENTADO y es la que se devuelve; el resto no cambia.
+     *
+     * @param codigoVet código del veterinario
+     * @param idMascota identificador de la mascota
+     * @param fecha     día de la cita
+     * @param ahora     fecha y hora actuales
+     * @return la cita marcada como no presentada
+     * @throws ArgumentoException si algún argumento es null o está vacío
+     * @throws ClinicaException si no existe la cita o aún no ha empezado (la clínica no cambia)
+     */
+    public CitaVeterinaria noPresentado(String codigoVet, String idMascota, LocalDate fecha,
+                                        LocalDateTime ahora) throws ClinicaException, ArgumentoException {
+        CitaVeterinaria cita = buscarPendiente(codigoVet, idMascota, fecha, ahora);
+        if (!haEmpezado(cita, ahora)) {
+            throw new ClinicaException(
+                    "No se puede marcar como no presentada una cita que aún no ha empezado");
+        }
+        terminarYArchivar(cita, Resultado.NO_PRESENTADO, "");
+        return cita;
+    }
+
+    /**
+     * Busca la cita pendiente de una mascota con un veterinario en una fecha. No cambia nada.
+     *
+     * @throws ArgumentoException si algún argumento es null o está vacío
+     * @throws ClinicaException si no existe el veterinario, la mascota o la cita
+     */
+    private CitaVeterinaria buscarPendiente(String codigoVet, String idMascota, LocalDate fecha,
+                                            LocalDateTime ahora)
+            throws ClinicaException, ArgumentoException {
+        if (codigoVet == null || codigoVet.isBlank()) {
+            throw new ArgumentoException("El código del veterinario no puede ser nulo ni vacío.");
+        }
+        if (idMascota == null || idMascota.isBlank()) {
+            throw new ArgumentoException("El identificador de la mascota no puede ser nulo ni vacío.");
+        }
+        if (fecha == null) {
+            throw new ArgumentoException("La fecha no puede ser nula.");
+        }
+        if (ahora == null) {
+            throw new ArgumentoException("La fecha y hora actuales no pueden ser nulas.");
+        }
+        Veterinario v = buscarVeterinario(codigoVet);
+        if (v == null) {
+            throw new ClinicaException("No existe el veterinario " + codigoVet);
+        }
+        Mascota m = buscarMascota(idMascota);
+        if (m == null) {
+            throw new ClinicaException("No existe la mascota " + idMascota);
+        }
+        Agenda agenda = v.getAgenda();
+        if (!agenda.tieneCita(m.getId(), fecha)) {
+            throw new ClinicaException("No hay ninguna cita pendiente de " + m.getId()
+                    + " con " + v.getCodigo() + " el " + fecha);
+        }
+        Cita cita = agenda.getCitaDe(m.getId(), fecha);
+        if (!(cita instanceof CitaVeterinaria)) {
+            throw new ClinicaException("La cita encontrada no es una cita veterinaria");
+        }
+        return (CitaVeterinaria) cita;
+    }
+
+    /** Una cita ha empezado cuando ahora no es anterior a su hora de inicio. */
+    private static boolean haEmpezado(CitaVeterinaria cita, LocalDateTime ahora) {
+        return !ahora.isBefore(LocalDateTime.of(cita.getFecha(), cita.getInicio()));
+    }
+
+    /** Termina la cita, la quita de la agenda de su veterinario y la añade al historial. */
+    private void terminarYArchivar(CitaVeterinaria cita, Resultado resultado, String notas)
+            throws ArgumentoException {
+        cita.terminar(resultado, notas);
+        cita.getVeterinario().getAgenda().cancelar(cita.getCliente(), cita.getFecha());
+        historial.add(cita);
+    }
+
     // ---------------------------------------------------------------- consultas
 
     /**

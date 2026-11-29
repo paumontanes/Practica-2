@@ -1,13 +1,12 @@
 import java.time.LocalDate;
 import java.time.LocalTime;
-
 import java.time.LocalDateTime;
 import java.nio.file.Path;
 
 public class Main {
 
+    public static void main(String[] args) {
 
-    public static void main(String[] args) throws ArgumentoException {
 
 
         Clinica clinica = null;
@@ -15,19 +14,19 @@ public class Main {
         try {
             clinica = GestorFicheros.cargar(
                     "Clínica Veterinaria", java.nio.file.Path.of("datos"));
-            IO.println("Datos cargados correctamente");
+            System.out.println("Datos cargados correctamente");
 
         } catch (java.nio.file.NoSuchFileException e) {
-            IO.println("No hay datos guardados");
+            System.out.println("No hay datos guardados");
 
         } catch (Exception e) {
-            IO.println("Error al cargar: " + e.getMessage());
+            System.out.println("Error al cargar: " + e.getMessage());
         }
 
         if (clinica == null) {
-            clinica = new Clinica("Clínica Veterinaria");
-
             try {
+                clinica = new Clinica("Clínica Veterinaria");
+
                 clinica.addVeterinario(new Veterinario(
                         "V1", "Laura Martín", Especialidad.GENERAL));
                 clinica.addVeterinario(new Veterinario(
@@ -44,11 +43,12 @@ public class Main {
                 clinica.addMascota(new Mascota("M004", "Luna", "Diego Martín",
                         Especie.PERRO, LocalDate.of(2025, 2, 20), 8000));
 
-            } catch (ClinicaException e) {
-                IO.println(e.getMessage());
+            } catch (ClinicaException | ArgumentoException e) {
+                System.out.println(e.getMessage());
                 return;
             }
         }
+
 
 
         int opcion = -1;
@@ -61,7 +61,7 @@ public class Main {
             try {
                 opcion = Integer.parseInt(entrada);
             } catch (NumberFormatException e) {
-                IO.println("Debes introducir un número");
+                System.out.println("Debes introducir un número");
                 continue;
             }
 
@@ -69,19 +69,24 @@ public class Main {
             if (opcion == 0) {
                 try {
                     GestorFicheros.guardar(clinica, Path.of("datos"));
-                    IO.println("Datos guardados correctamente");
-                    IO.println("Saliendo del programa...");
+                    System.out.println("Datos guardados correctamente");
+                    System.out.println("Saliendo del programa...");
                 } catch (Exception e) {
-                    IO.println("Error al guardar: " + e.getMessage());
+                    System.out.println("Error al guardar: " + e.getMessage());
                     opcion = -1;
                 }
-            } else if (opcion == 1) {
+            }
+            else if (opcion == 1) {
                 for (Veterinario v : clinica.getVeterinarios()) {
-                    IO.println(v);
+                    System.out.println(v);
                 }
             } else if (opcion == 2) {
-                for (Mascota m : clinica.getMascotas()) {
-                    IO.println(m + ", edad: " + m.getEdad(LocalDate.now()) + " años");
+                try {
+                    for (Mascota m : clinica.getMascotas()) {
+                        System.out.println(m + ", edad: " + m.getEdad(LocalDate.now()) + " años");
+                    }
+                } catch (ArgumentoException e) {
+                    System.out.println("Error: " + e.getMessage());
                 }
 
             } else if (opcion == 3) {
@@ -94,8 +99,16 @@ public class Main {
                         String nombre = IO.readln("Nombre: ");
                         String propietario = IO.readln("Propietario: ");
 
-                        String tipo = IO.readln("Especie (PERRO, GATO, EXOTICO): ");
-                        Especie especie = Especie.valueOf(tipo.toUpperCase());
+                        Especie[] especies = Especie.values();
+                        System.out.println("Especie:");
+                        for (int i = 0; i < especies.length; i++) {
+                            System.out.println("  " + (i + 1) + ". " + especies[i].getNombre());
+                        }
+                        int eleccion = Integer.parseInt(IO.readln("Elige la especie (número): "));
+                        if (eleccion < 1 || eleccion > especies.length) {
+                            throw new ArgumentoException("Especie no válida");
+                        }
+                        Especie especie = especies[eleccion - 1];
 
                         String fecha = IO.readln("Nacimiento (AAAA-MM-DD): ");
                         LocalDate nacimiento = LocalDate.parse(fecha);
@@ -107,12 +120,12 @@ public class Main {
 
                         clinica.addMascota(mascotaNueva);
 
-                        IO.println("Mascota añadida correctamente");
+                        System.out.println("Mascota añadida correctamente");
                         correcto = true;
 
                     } catch (Exception e) {
-                        IO.println("Datos incorrectos: " + e.getMessage());
-                        IO.println("Vuelve a intentarlo");
+                        System.out.println("Datos incorrectos: " + e.getMessage());
+                        System.out.println("Vuelve a intentarlo");
                     }
                 }
 
@@ -126,23 +139,23 @@ public class Main {
                         Veterinario v = clinica.buscarVeterinario(codigo);
 
                         if (v == null) {
-                            IO.println("Veterinario no encontrado");
+                            System.out.println("Veterinario no encontrado");
                         } else {
                             String textoFecha = IO.readln("Fecha (AAAA-MM-DD): ");
                             LocalDate fechaAgenda = LocalDate.parse(textoFecha);
 
                             for (Cita c : v.getAgenda().getCitasDel(fechaAgenda)) {
-                                IO.println(c);
+                                System.out.println(c);
                             }
 
-                            IO.println("Tiempo libre: " +
+                            System.out.println("Tiempo libre: " +
                                     v.getAgenda().getTiempoLibre(fechaAgenda) + " minutos");
 
                             correcto = true;
                         }
 
                     } catch (Exception e) {
-                        IO.println("Datos incorrectos: " + e.getMessage());
+                        System.out.println("Datos incorrectos: " + e.getMessage());
                     }
                 }
 
@@ -161,7 +174,7 @@ public class Main {
                         Mascota m = clinica.buscarMascota(id);
 
                         if (v == null || m == null) {
-                            IO.println("Veterinario o mascota no encontrados");
+                            System.out.println("Veterinario o mascota no encontrados");
                             continue;
                         }
 
@@ -187,21 +200,21 @@ public class Main {
                                     duracion, intervencion);
 
                         } else {
-                            IO.println("Tipo incorrecto");
+                            System.out.println("Tipo incorrecto");
                             continue;
                         }
 
                         clinica.programar(citaNueva, LocalDateTime.now());
 
-                        IO.println("Cita reservada correctamente");
+                        System.out.println("Cita reservada correctamente");
                         correcto = true;
 
                     } catch (ClinicaException e) {
-                        IO.println(e.getMessage());
+                        System.out.println(e.getMessage());
                         correcto = true;
 
                     } catch (Exception e) {
-                        IO.println("Datos incorrectos. Inténtalo otra vez");
+                        System.out.println("Datos incorrectos. Inténtalo otra vez");
                     }
                 }
 
@@ -219,15 +232,15 @@ public class Main {
 
                         clinica.cancelar(codigo, id, fecha, LocalDateTime.now());
 
-                        IO.println("Cita cancelada correctamente");
+                        System.out.println("Cita cancelada correctamente");
                         correcto = true;
 
                     } catch (ClinicaException e) {
-                        IO.println(e.getMessage());
+                        System.out.println(e.getMessage());
                         correcto = true;
 
                     } catch (Exception e) {
-                        IO.println("Datos incorrectos. Inténtalo otra vez");
+                        System.out.println("Datos incorrectos. Inténtalo otra vez");
                     }
                 }
 
@@ -249,17 +262,17 @@ public class Main {
                         CitaVeterinaria cita = clinica.atender(
                                 codigo, id, fecha, notas, LocalDateTime.now());
 
-                        IO.println("Cita atendida correctamente");
-                        IO.println("Ingreso: " + Clinica.euros(cita.ingreso()));
+                        System.out.println("Cita atendida correctamente");
+                        System.out.println("Ingreso: " + Clinica.euros(cita.ingreso()));
 
                         correcto = true;
 
                     } catch (ClinicaException e) {
-                        IO.println(e.getMessage());
+                        System.out.println(e.getMessage());
                         correcto = true;
 
                     } catch (Exception e) {
-                        IO.println("Datos incorrectos. Inténtalo otra vez");
+                        System.out.println("Datos incorrectos. Inténtalo otra vez");
                     }
                 }
 
@@ -277,17 +290,18 @@ public class Main {
 
                         clinica.noPresentado(codigo, id, fecha, LocalDateTime.now());
 
-                        IO.println("Cita marcada como no presentada");
+                        System.out.println("Cita marcada como no presentada");
                         correcto = true;
 
                     } catch (ClinicaException e) {
-                        IO.println(e.getMessage());
+                        System.out.println(e.getMessage());
                         correcto = true;
 
                     } catch (Exception e) {
-                        IO.println("Datos incorrectos. Inténtalo otra vez");
+                        System.out.println("Datos incorrectos. Inténtalo otra vez");
                     }
                 }
+
 
 
             } else if (opcion == 9) {
@@ -307,39 +321,38 @@ public class Main {
                         Veterinario v = clinica.veterinarioConPrimerHueco(e, fecha, duracion);
 
                         if (v == null) {
-                            IO.println("No hay huecos disponibles");
+                            System.out.println("No hay huecos disponibles");
                         } else {
-                            IO.println("Veterinario: " + v.getNombre());
-                            IO.println("Hora: " + v.getAgenda().primerHueco(fecha, duracion));
+                            System.out.println("Veterinario: " + v.getNombre());
+                            System.out.println("Hora: " + v.getAgenda().primerHueco(fecha, duracion));
                         }
 
                         correcto = true;
 
                     } catch (IllegalArgumentException e) {
-                        IO.println("Dato incorrecto. Inténtalo otra vez");
+                        System.out.println("Dato incorrecto. Inténtalo otra vez");
 
                     } catch (java.time.format.DateTimeParseException e) {
-                        IO.println("Fecha incorrecta. Inténtalo otra vez");
+                        System.out.println("Fecha incorrecta. Inténtalo otra vez");
 
                     } catch (Exception e) {
-                        IO.println("Error: " + e.getMessage());
+                        System.out.println("Error: " + e.getMessage());
                         correcto = true;
-                    }
-                }
+                    }}
             } else if (opcion == 10) {
 
                 String id = IO.readln("Identificador de la mascota: ");
                 boolean encontrada = false;
 
                 for (CitaVeterinaria c : clinica.getHistorial()) {
-                    if (c.getMascota().getId().equals(id)) {
-                        IO.println(c);
+                    if (c.getMascota().getId().equalsIgnoreCase(id.trim())) {
+                        System.out.println(c);
                         encontrada = true;
                     }
                 }
 
                 if (!encontrada) {
-                    IO.println("No hay historial");
+                    System.out.println("No hay historial");
                 }
 
 
@@ -357,21 +370,23 @@ public class Main {
                         GestorFicheros.escribirInforme(clinica, desde, hasta,
                                 Path.of("datos", "informe_" + desde + "_" + hasta + ".txt"));
 
-                        IO.println("Informe guardado correctamente");
+                        System.out.println("Informe guardado correctamente");
                         correcto = true;
 
                     } catch (java.time.format.DateTimeParseException e) {
-                        IO.println("Fecha incorrecta. Inténtalo otra vez");
+                        System.out.println("Fecha incorrecta. Inténtalo otra vez");
 
                     } catch (Exception e) {
-                        IO.println("Error: " + e.getMessage());
+                        System.out.println("Error: " + e.getMessage());
                         correcto = true;
                     }
                 }
 
 
+
+
             } else {
-                IO.println("Opción no válida");
+                System.out.println("Opción no válida");
             }
         }
 
@@ -394,5 +409,4 @@ public class Main {
         System.out.println("11. Informe de actividad");
         System.out.println("0. Guardar y salir");
     }
-
 }

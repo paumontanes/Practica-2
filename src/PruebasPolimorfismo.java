@@ -132,6 +132,22 @@ public class PruebasPolimorfismo {
 
         System.out.println("Prueba de consulta de exótico correcta");
 
+        // Comprobamos que al retrasar una consulta conserva su tipo.
+        Agenda agendaPrueba = new Agenda(LocalTime.of(9, 0), LocalTime.of(20, 0));
+
+        agendaPrueba.reservar(consulta);
+        agendaPrueba.retrasar("M001", fecha, 15);
+
+        Cita citaRetrasada = agendaPrueba.getCitaDe("M001", fecha);
+
+        if (!(citaRetrasada instanceof Consulta)
+                || !citaRetrasada.getInicio().equals(LocalTime.of(10, 15))
+                || !consulta.getInicio().equals(LocalTime.of(10, 0))) {
+            throw new AssertionError("Error al retrasar la consulta");
+        }
+
+        System.out.println("Prueba de retraso correcta");
+
     }
 
 

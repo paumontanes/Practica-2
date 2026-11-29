@@ -467,21 +467,33 @@ public class Main {
                     IO.println("No hay historial");
                 }
 
+
             } else if (opcion == 11) {
 
-                try {
-                    LocalDate desde = LocalDate.parse(IO.readln("Fecha inicial (AAAA-MM-DD): "));
-                    LocalDate hasta = LocalDate.parse(IO.readln("Fecha final (AAAA-MM-DD): "));
+                boolean correcto = false;
 
+                while (!correcto) {
+                    try {
+                        LocalDate desde = LocalDate.parse(
+                                IO.readln("Fecha inicial (AAAA-MM-DD): "));
+                        LocalDate hasta = LocalDate.parse(
+                                IO.readln("Fecha final (AAAA-MM-DD): "));
 
-                    GestorFicheros.escribirInforme(clinica, desde, hasta,
-                            Path.of("datos", "informe_" + desde + "_" + hasta + ".txt"));
+                        GestorFicheros.escribirInforme(clinica, desde, hasta,
+                                Path.of("datos", "informe_" + desde + "_" + hasta + ".txt"));
 
+                        IO.println("Informe guardado correctamente");
+                        correcto = true;
 
-                    IO.println("Informe guardado en datos/informe_" + desde + "_" + hasta + ".txt");
-                } catch (Exception e) {
-                    IO.println("Error: " + e.getMessage());
+                    } catch (java.time.format.DateTimeParseException e) {
+                        IO.println("Fecha incorrecta. Inténtalo otra vez");
+
+                    } catch (Exception e) {
+                        IO.println("Error: " + e.getMessage());
+                        correcto = true;
+                    }
                 }
+
 
 
 

@@ -473,8 +473,10 @@ public class Main {
                     LocalDate desde = LocalDate.parse(IO.readln("Fecha inicial (AAAA-MM-DD): "));
                     LocalDate hasta = LocalDate.parse(IO.readln("Fecha final (AAAA-MM-DD): "));
 
+
                     GestorFicheros.escribirInforme(clinica, desde, hasta,
-                            java.nio.file.Path.of("datos", "informe.txt"));
+                            Path.of("datos", "informe_" + desde + "_" + hasta + ".txt"));
+
 
                     IO.println("Informe guardado en datos/informe.txt");
 

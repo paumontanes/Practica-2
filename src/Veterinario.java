@@ -1,5 +1,4 @@
 import java.io.Serializable;
-import java.time.LocalTime;
 
 /**
  * Veterinario de la clínica. Sus datos (código, nombre y especialidad) no cambian
@@ -11,18 +10,13 @@ import java.time.LocalTime;
  *   <li>codigo no es null ni vacío.</li>
  *   <li>nombre no es null ni vacío.</li>
  *   <li>especialidad no es null.</li>
- *   <li>agenda no es null y su horario es de 9:00 a 20:00.</li>
+ *   <li>agenda no es null y su horario es el de la clínica (9:00 a 20:00).</li>
  * </ol>
  *
  * <p>Implementa {@link Serializable} para guardarse en fichero junto con la clínica.
  */
 public class Veterinario implements Serializable {
     private static final long serialVersionUID = 1L;
-
-    /** Hora de apertura de la clínica (de lunes a sábado). */
-    private static final LocalTime APERTURA = LocalTime.of(9, 0);
-    /** Hora de cierre de la clínica. */
-    private static final LocalTime CIERRE = LocalTime.of(20, 0);
 
     /** Código único del veterinario (por ejemplo, "V1"), sin espacios al principio ni al final. */
     private final String codigo;
@@ -34,7 +28,8 @@ public class Veterinario implements Serializable {
     private final Agenda agenda;
 
     /**
-     * Crea un veterinario con una agenda vacía de 9:00 a 20:00.
+     * Crea un veterinario con una agenda vacía con el horario de la clínica
+     * (Clinica.APERTURA a Clinica.CIERRE).
      *
      * <p>Pre: codigo y nombre no son null ni vacíos; especialidad no es null.<br>
      * Post: getCodigo() = codigo.trim() ∧ getNombre() = nombre.trim() ∧
@@ -59,7 +54,7 @@ public class Veterinario implements Serializable {
         this.codigo = codigo.trim();
         this.nombre = nombre.trim();
         this.especialidad = especialidad;
-        this.agenda = new Agenda(APERTURA, CIERRE);
+        this.agenda = new Agenda(Clinica.APERTURA, Clinica.CIERRE);
     }
 
     /**

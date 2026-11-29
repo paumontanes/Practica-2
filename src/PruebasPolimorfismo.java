@@ -203,6 +203,59 @@ public class PruebasPolimorfismo {
 
         System.out.println("Prueba de especialidad correcta");
 
+        // Una cita pendiente no genera ingresos.
+        if (consulta.ingreso() != 0 || consulta.getResultado() != null) {
+            throw new AssertionError("Error en cita pendiente");
+        }
+
+// Finalizamos la consulta como atendida.
+        consulta.terminar(Resultado.ATENDIDA, "Revision realizada");
+
+        if (consulta.getResultado() != Resultado.ATENDIDA
+                || consulta.ingreso() != 3500
+                || !consulta.getNotas().equals("Revision realizada")) {
+            throw new AssertionError("Error al finalizar la consulta");
+        }
+
+        System.out.println("Prueba de terminar e ingreso correcta");
+
+        // Comprobamos que una cita no se puede finalizar dos veces.
+        boolean errorDobleTerminar = false;
+
+        try {
+            consulta.terminar(Resultado.NO_PRESENTADO, "Cambio de resultado");
+        } catch (ArgumentoException e) {
+            errorDobleTerminar = true;
+        }
+
+        if (!errorDobleTerminar
+                || consulta.getResultado() != Resultado.ATENDIDA
+                || consulta.ingreso() != 3500) {
+            throw new AssertionError("Error al finalizar dos veces una cita");
+        }
+
+        System.out.println("Prueba de doble finalización correcta");
+
+        // Comprobamos que unas notas nulas no modifiquen la cita.
+        CitaVeterinaria consultaNotas = new Consulta(
+                mascota, veterinario, fecha,
+                LocalTime.of(15, 0), "Revisión");
+
+        boolean errorNotas = false;
+
+        try {
+            consultaNotas.terminar(Resultado.ATENDIDA, null);
+        } catch (ArgumentoException e) {
+            errorNotas = true;
+        }
+
+        if (!errorNotas || consultaNotas.getResultado() != null
+                || consultaNotas.ingreso() != 0) {
+            throw new AssertionError("Error al finalizar con notas nulas");
+        }
+
+        System.out.println("Prueba de notas nulas correcta");
+
     }
 
 

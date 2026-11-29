@@ -176,8 +176,9 @@ public abstract class CitaVeterinaria extends Cita {
             throw new ArgumentoException("La cita ya ha sido finalizada");
         }
 
+        String notasValidas = texto(notas, "Las notas", true);
         this.resultado = resultado;
-        this.notas = texto(notas, "Las notas", true);
+        this.notas = notasValidas;
     }
 
     /**

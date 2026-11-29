@@ -54,12 +54,12 @@ class InformeTest {
         GestorFicheros.escribirInforme(clinica, LocalDate.of(2026, 10, 19), LocalDate.of(2026, 10, 25), informe);
 
         String contenido = Files.readString(informe);
-        assertTrue(contenido.contains("25,0%"));
+        assertTrue(contenido.contains("25,0 %"));
         assertTrue(contenido.contains("3 h 15 min"));
         assertTrue(contenido.contains("292,00 €"));
-        assertTrue(contenido.contains("0,8%"));
-        assertTrue(contenido.contains("3,0%"));
-        assertTrue(contenido.contains("1,1%"));
+        assertTrue(contenido.contains("0,8 %"));
+        assertTrue(contenido.contains("3,0 %"));
+        assertTrue(contenido.contains("1,1 %"));
         assertTrue(contenido.contains("M001 Toby (Perro) Ana García: 2 citas"));
     }
 
@@ -72,7 +72,7 @@ class InformeTest {
         GestorFicheros.escribirInforme(clinica, LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 7), informe);
 
         String contenido = Files.readString(informe);
-        assertTrue(contenido.contains("0,0%"));
+        assertTrue(contenido.contains("0,0 %"));
         assertTrue(contenido.contains("0 h 00 min"));
         assertTrue(contenido.contains("0,00 €"));
         assertTrue(contenido.contains("Ninguna"));

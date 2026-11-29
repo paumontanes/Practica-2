@@ -183,33 +183,40 @@ public class GestorFicheros {
             Files.createDirectories(fichero.getParent());
         }
 
+        Locale es = Locale.forLanguageTag("es-ES");
+        String linea = "=".repeat(70);
+
         try (BufferedWriter out = Files.newBufferedWriter(fichero)) {
-            out.write("INFORME DE ACTIVIDAD " + clinica.getNombre());
+            out.write(linea);
+            out.newLine();
+            out.write("INFORME DE ACTIVIDAD - " + clinica.getNombre());
             out.newLine();
             out.write("Periodo: " + desde.format(fmt) + " a " + hasta.format(fmt));
+            out.newLine();
+            out.write(linea);
             out.newLine();
             out.newLine();
 
             out.write("RESUMEN");
             out.newLine();
-            out.write(String.format("%-25s %d", "Citas atendidas", atendidas));
+            out.write(String.format("  %-28s%12s", "Citas atendidas", atendidas));
             out.newLine();
-            out.write(String.format("%-25s %d", "No presentados", noPresentados));
+            out.write(String.format("  %-28s%12s", "No presentados", noPresentados));
             out.newLine();
-            out.write(String.format("%-25s %d", "Canceladas", canceladas));
+            out.write(String.format("  %-28s%12s", "Canceladas", canceladas));
             out.newLine();
-            out.write(String.format(Locale.forLanguageTag("es-ES"), "%-25s %.1f%%",
-                    "Tasa de no presentados", tasaNoPresentados));
+            out.write(String.format("  %-28s%12s", "Tasa de no presentados",
+                    String.format(es, "%.1f %%", tasaNoPresentados)));
             out.newLine();
-            out.write(String.format("%-25s %s", "Tiempo atendido", formatearTiempo(minutosTotales)));
+            out.write(String.format("  %-28s%12s", "Tiempo atendido", formatearTiempo(minutosTotales)));
             out.newLine();
-            out.write(String.format("%-25s %s", "INGRESOS", Clinica.euros(ingresosTotales)));
+            out.write(String.format("  %-28s%12s", "INGRESOS", Clinica.euros(ingresosTotales)));
             out.newLine();
             out.newLine();
 
             out.write("ACTIVIDAD POR VETERINARIO");
             out.newLine();
-            out.write(String.format("%-6s %-18s %10s %12s %10s %12s",
+            out.write(String.format("  %-5s %-20s %9s %12s %10s %10s",
                     "Cód.", "Nombre", "Atendidas", "Tiempo", "Ocupación", "Ingresos"));
             out.newLine();
 
@@ -228,13 +235,12 @@ public class GestorFicheros {
                         ? (vetMinutos * 100.0) / capacidadTotalVet
                         : 0.0;
 
-                out.write(String.format(Locale.forLanguageTag("es-ES"),
-                        "%-6s %-18s %10d %12s %9.1f%% %12s",
+                out.write(String.format("  %-5s %-20s %9d %12s %10s %10s",
                         v.getCodigo(),
                         v.getNombre(),
                         vetAtendidas,
                         formatearTiempo(vetMinutos),
-                        ocupacion,
+                        String.format(es, "%.1f %%", ocupacion),
                         Clinica.euros(vetIngresos)));
                 out.newLine();
             }
@@ -242,16 +248,16 @@ public class GestorFicheros {
 
             out.write("CITAS ATENDIDAS POR TIPO");
             out.newLine();
-            out.write(String.format("%-15s %5d %12s", "Consulta", numConsultas, Clinica.euros(ingresosConsultas)));
+            out.write(String.format("  %-16s%2d%12s", "Consulta", numConsultas, Clinica.euros(ingresosConsultas)));
             out.newLine();
-            out.write(String.format("%-15s %5d %12s", "Cirugía", numCirugias, Clinica.euros(ingresosCirugias)));
+            out.write(String.format("  %-16s%2d%12s", "Cirugía", numCirugias, Clinica.euros(ingresosCirugias)));
             out.newLine();
             out.newLine();
 
             out.write("CITAS ATENDIDAS POR ESPECIE");
             out.newLine();
             for (Especie e : Especie.values()) {
-                out.write(String.format("%-15s %5d", e.getNombre(), citasPorEspecie[e.ordinal()]));
+                out.write(String.format("  %-16s%2d", e.getNombre(), citasPorEspecie[e.ordinal()]));
                 out.newLine();
             }
             out.newLine();
@@ -259,9 +265,9 @@ public class GestorFicheros {
             out.write("MASCOTA CON MÁS CITAS ATENDIDAS");
             out.newLine();
             if (mejorMascota == null) {
-                out.write("Ninguna");
+                out.write("  Ninguna");
             } else {
-                out.write(String.format("%s %s (%s) %s: %d %s",
+                out.write(String.format("  %s %s (%s) %s: %d %s",
                         mejorMascota.getId(),
                         mejorMascota.getNombre(),
                         mejorMascota.getEspecie().getNombre(),

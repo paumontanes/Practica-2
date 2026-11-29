@@ -100,6 +100,40 @@ public class PruebasPolimorfismo {
         }
 
         System.out.println("Prueba de duración correcta");
+
+
+        Mascota gato = new Mascota("M002", "Misi", "Bruno López",
+                Especie.GATO, LocalDate.of(2022, 6, 1), 4000);
+
+        CitaVeterinaria consultaGato = new Consulta(gato, veterinario,
+                fecha, LocalTime.of(13, 0), "Revisión");
+
+        if (consultaGato.precio() != 3500
+                || !consultaGato.getTipo().equals("Consulta")
+                || consultaGato.getDuracion() != 30
+                || consultaGato.especialidadRequerida() != Especialidad.GENERAL) {
+            throw new AssertionError("Error en consulta de gato");
+        }
+
+        System.out.println("Prueba de consulta de gato correcta");
+
+        Mascota exotico = new Mascota("M003", "Kiwi", "Carlos López",
+                Especie.EXOTICO, LocalDate.of(2022, 5, 10), 1800);
+
+        CitaVeterinaria consultaExotico = new Consulta(exotico, veterinario,
+                fecha, LocalTime.of(14, 0), "Revisión");
+
+        if (consultaExotico.precio() != 3500
+                || !consultaExotico.getTipo().equals("Consulta")
+                || consultaExotico.getDuracion() != 45
+                || consultaExotico.especialidadRequerida() != Especialidad.EXOTICOS) {
+            throw new AssertionError("Error en consulta de animal exótico");
+        }
+
+        System.out.println("Prueba de consulta de exótico correcta");
+
     }
+
+
 }
 

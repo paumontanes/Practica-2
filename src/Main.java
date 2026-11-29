@@ -143,6 +143,25 @@ public class Main {
         pruebasHuecos();
 
         IO.println("Todas las pruebas del Hito 1 han pasado.");
+        mostrarMenu();
+
+    }
+
+
+    private static void mostrarMenu() {
+        System.out.println("\n--- CLÍNICA VETERINARIA ---");
+        System.out.println("1. Ver veterinarios");
+        System.out.println("2. Ver mascotas");
+        System.out.println("3. Dar de alta una mascota");
+        System.out.println("4. Ver la agenda de un veterinario");
+        System.out.println("5. Pedir cita");
+        System.out.println("6. Cancelar una cita");
+        System.out.println("7. Atender una cita");
+        System.out.println("8. Marcar como no presentada");
+        System.out.println("9. Buscar el primer hueco");
+        System.out.println("10. Ver el historial clínico");
+        System.out.println("11. Informe de actividad");
+        System.out.println("0. Guardar y salir");
     }
 
     // ---------------------------------------------------------------- ayudas

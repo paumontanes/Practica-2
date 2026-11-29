@@ -2,6 +2,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
 import java.time.LocalDateTime;
+import java.nio.file.Path;
 
 public class Main {
 
@@ -146,35 +147,47 @@ public class Main {
         IO.println("Todas las pruebas del Hito 1 han pasado.");
 
 
-        Clinica clinica = new Clinica("Clínica Veterinaria");
+
+        Clinica clinica = null;
 
         try {
-            clinica.addVeterinario(new Veterinario(
-                    "V1", "Laura Martín", Especialidad.GENERAL));
+            clinica = GestorFicheros.cargar(
+                    "Clínica Veterinaria", java.nio.file.Path.of("datos"));
+            IO.println("Datos cargados correctamente");
 
-            clinica.addVeterinario(new Veterinario(
-                    "V2", "Pablo Ortega", Especialidad.CIRUGIA));
+        } catch (java.nio.file.NoSuchFileException e) {
+            IO.println("No hay datos guardados");
 
-            clinica.addVeterinario(new Veterinario(
-                    "V3", "Elena Sanz", Especialidad.EXOTICOS));
-
-            clinica.addMascota(new Mascota("M001", "Toby", "Ana García",
-                    Especie.PERRO, LocalDate.of(2020, 3, 15), 28000));
-
-            clinica.addMascota(new Mascota("M002", "Misi", "Bruno López",
-                    Especie.GATO, LocalDate.of(2022, 6, 1), 4000));
-
-            clinica.addMascota(new Mascota("M003", "Kiwi", "Carla Ruiz",
-                    Especie.EXOTICO, LocalDate.of(2024, 1, 10), 1800));
-
-            clinica.addMascota(new Mascota("M004", "Luna", "Diego Martín",
-                    Especie.PERRO, LocalDate.of(2025, 2, 20), 8000));
-
-
-        } catch (ClinicaException e) {
-            IO.println(e.getMessage());
-            return;
+        } catch (Exception e) {
+            IO.println("Error al cargar: " + e.getMessage());
         }
+
+        if (clinica == null) {
+            clinica = new Clinica("Clínica Veterinaria");
+
+            try {
+                clinica.addVeterinario(new Veterinario(
+                        "V1", "Laura Martín", Especialidad.GENERAL));
+                clinica.addVeterinario(new Veterinario(
+                        "V2", "Pablo Ortega", Especialidad.CIRUGIA));
+                clinica.addVeterinario(new Veterinario(
+                        "V3", "Elena Sanz", Especialidad.EXOTICOS));
+
+                clinica.addMascota(new Mascota("M001", "Toby", "Ana García",
+                        Especie.PERRO, LocalDate.of(2020, 3, 15), 28000));
+                clinica.addMascota(new Mascota("M002", "Misi", "Bruno López",
+                        Especie.GATO, LocalDate.of(2022, 6, 1), 4000));
+                clinica.addMascota(new Mascota("M003", "Kiwi", "Carla Ruiz",
+                        Especie.EXOTICO, LocalDate.of(2024, 1, 10), 1800));
+                clinica.addMascota(new Mascota("M004", "Luna", "Diego Martín",
+                        Especie.PERRO, LocalDate.of(2025, 2, 20), 8000));
+
+            } catch (ClinicaException e) {
+                IO.println(e.getMessage());
+                return;
+            }
+        }
+
 
 
         int opcion = -1;
@@ -191,9 +204,18 @@ public class Main {
                 continue;
             }
 
+
             if (opcion == 0) {
-                IO.println("Saliendo del programa...");
-            } else if (opcion == 1) {
+                try {
+                    GestorFicheros.guardar(clinica, Path.of("datos"));
+                    IO.println("Datos guardados correctamente");
+                    IO.println("Saliendo del programa...");
+                } catch (Exception e) {
+                    IO.println("Error al guardar: " + e.getMessage());
+                    opcion = -1;
+                }
+            }
+            else if (opcion == 1) {
             for (Veterinario v : clinica.getVeterinarios()) {
                 IO.println(v);
             }

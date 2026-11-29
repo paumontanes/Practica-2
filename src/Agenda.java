@@ -3,7 +3,6 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
-import java.util.List;
 import java.io.Serializable;
 
 /**
@@ -38,7 +37,7 @@ import java.io.Serializable;
  */
 public class Agenda implements Serializable {
 
-    private final List<Cita> citas;
+    private final ArrayList<Cita> citas;
     private final LocalTime cierre;
     private final LocalTime apertura;
 
@@ -50,7 +49,7 @@ public class Agenda implements Serializable {
     }
 
     /** Lanza ArgumentoException si el cliente es null o está vacío. */
-private static void exigirCliente(String cliente) throws ArgumentoException {
+    private static void exigirCliente(String cliente) throws ArgumentoException {
         if (cliente == null || cliente.isBlank()) {
             throw new ArgumentoException("El cliente no puede estar vacío");
         }
@@ -111,13 +110,13 @@ private static void exigirCliente(String cliente) throws ArgumentoException {
      * @throws ArgumentoException si se incumple la precondición
      */
     public Agenda(LocalTime apertura, LocalTime cierre) throws ArgumentoException {
-    if (apertura == null || cierre == null || !apertura.isBefore(cierre)) {
-        throw new ArgumentoException("Horario de apertura y cierre no válido");
+        if (apertura == null || cierre == null || !apertura.isBefore(cierre)) {
+            throw new ArgumentoException("Horario de apertura y cierre no válido");
+        }
+        this.apertura = apertura;
+        this.cierre = cierre;
+        this.citas = new ArrayList<>();
     }
-    this.apertura = apertura;
-    this.cierre = cierre;
-    this.citas = new ArrayList<>();
-}
 
     /**
      * getApertura() → Hora
@@ -156,7 +155,7 @@ private static void exigirCliente(String cliente) throws ArgumentoException {
      * @param c cita ya creada que se quiere reservar
      * @throws ArgumentoException si se incumple la precondición (la agenda no cambia)
      */
-  public void reservar(Cita c) throws ArgumentoException {
+    public void reservar(Cita c) throws ArgumentoException {
         if (c == null) {
             throw new ArgumentoException("La cita no puede ser null");
         }
@@ -190,7 +189,7 @@ private static void exigirCliente(String cliente) throws ArgumentoException {
      *
      * @throws ArgumentoException si se incumple la precondición (la agenda no cambia)
      */
-  public void cancelar(String cliente, LocalDate fecha) throws ArgumentoException {
+    public void cancelar(String cliente, LocalDate fecha) throws ArgumentoException {
         exigirCliente(cliente);
         exigirFecha(fecha);
         int pos = posicionDe(cliente, fecha);
@@ -210,7 +209,7 @@ private static void exigirCliente(String cliente) throws ArgumentoException {
      *
      * @throws ArgumentoException si se incumple la precondición (la agenda no cambia)
      */
-  public void retrasar(String cliente, LocalDate fecha, int minutos) throws ArgumentoException {
+    public void retrasar(String cliente, LocalDate fecha, int minutos) throws ArgumentoException {
         exigirCliente(cliente);
         exigirFecha(fecha);
         if (minutos <= 0) {
@@ -221,10 +220,10 @@ private static void exigirCliente(String cliente) throws ArgumentoException {
             throw new ArgumentoException("No hay cita de " + cliente + " el " + fecha);
         }
         Cita c = citas.get(pos);
-       if (minutos > ChronoUnit.MINUTES.between(c.getFin(), cierre)) {
-        throw new ArgumentoException("La cita retrasada queda fuera del horario");
+        if (minutos > ChronoUnit.MINUTES.between(c.getFin(), cierre)) {
+            throw new ArgumentoException("La cita retrasada queda fuera del horario");
         }
-    Cita retrasada = c.conInicio(c.getInicio().plusMinutes(minutos));
+        Cita retrasada = c.conInicio(c.getInicio().plusMinutes(minutos));
 
         if (pos + 1 < citas.size() && citas.get(pos + 1).getFecha().equals(fecha)
                 && retrasada.getFin().isAfter(citas.get(pos + 1).getInicio())) {
@@ -241,8 +240,8 @@ private static void exigirCliente(String cliente) throws ArgumentoException {
      * Post: r = |citas|; la agenda no cambia.
      */
     public int getNumCitas() {
-    return citas.size();
-}
+        return citas.size();
+    }
 
     /**
      * getCitaEn(i) → Cita
@@ -252,7 +251,7 @@ private static void exigirCliente(String cliente) throws ArgumentoException {
      *
      * @throws ArgumentoException si i está fuera de rango
      */
-   public Cita getCitaEn(int i) throws ArgumentoException {
+    public Cita getCitaEn(int i) throws ArgumentoException {
         if (i < 0 || i >= citas.size()) {
             throw new ArgumentoException("Posición " + i + " fuera de rango [0, " + citas.size() + ")");
         }
@@ -267,7 +266,7 @@ private static void exigirCliente(String cliente) throws ArgumentoException {
      *
      * @throws ArgumentoException si fecha es null
      */
-   public ArrayList<Cita> getCitasDel(LocalDate fecha) throws ArgumentoException {
+    public ArrayList<Cita> getCitasDel(LocalDate fecha) throws ArgumentoException {
         exigirFecha(fecha);
         ArrayList<Cita> resultado = new ArrayList<>();
         for (Cita c : citas) {
@@ -342,16 +341,16 @@ private static void exigirCliente(String cliente) throws ArgumentoException {
      * @throws ArgumentoException si el cliente es null o está vacío
      */
     public int numCitasDe(String cliente) throws ArgumentoException {
-    exigirCliente(cliente);
+        exigirCliente(cliente);
 
-    int n = 0;
-    for (Cita c : citas) {
-        if (mismoCliente(c.getCliente(), cliente)) {
-            n++;
+        int n = 0;
+        for (Cita c : citas) {
+            if (mismoCliente(c.getCliente(), cliente)) {
+                n++;
+            }
         }
+        return n;
     }
-    return n;
-}
 
     // ---------------------------------------------------------------- huecos
 
@@ -370,9 +369,9 @@ private static void exigirCliente(String cliente) throws ArgumentoException {
             throw new ArgumentoException("La hora no puede ser null");
         }
         exigirDuracion(d);
-       if (h.isBefore(apertura) || d > ChronoUnit.MINUTES.between(h, cierre)) {
-        return false;
-    }
+        if (h.isBefore(apertura) || d > ChronoUnit.MINUTES.between(h, cierre)) {
+            return false;
+        }
         LocalTime fin = h.plusMinutes(d);
         for (Cita c : citas) {
             if (c.getFecha().equals(fecha) && h.isBefore(c.getFin()) && c.getInicio().isBefore(fin)) {
@@ -389,7 +388,7 @@ private static void exigirCliente(String cliente) throws ArgumentoException {
      *
      * @throws ArgumentoException si se incumple la precondición
      */
-   public boolean hayHueco(LocalDate fecha, int d) throws ArgumentoException {
+    public boolean hayHueco(LocalDate fecha, int d) throws ArgumentoException {
         exigirFecha(fecha);
         exigirDuracion(d);
         return buscarHueco(fecha, d) != null;
@@ -403,16 +402,16 @@ private static void exigirCliente(String cliente) throws ArgumentoException {
      * @throws ArgumentoException si se incumple la precondición (la fecha es null, la
      *         duración no es positiva o no existe un hueco de esa duración)
      */
-public LocalTime primerHueco(LocalDate fecha, int d) throws ArgumentoException {
-    exigirFecha(fecha);
-    exigirDuracion(d);
+    public LocalTime primerHueco(LocalDate fecha, int d) throws ArgumentoException {
+        exigirFecha(fecha);
+        exigirDuracion(d);
 
-    LocalTime hueco = buscarHueco(fecha, d);
-    if (hueco == null) {
-        throw new ArgumentoException("No hay hueco de " + d + " min el " + fecha);
+        LocalTime hueco = buscarHueco(fecha, d);
+        if (hueco == null) {
+            throw new ArgumentoException("No hay hueco de " + d + " min el " + fecha);
+        }
+        return hueco;
     }
-    return hueco;
-}
 
     /**
      * primerDiaConHueco(fecha, duracion) → Fecha
@@ -423,20 +422,20 @@ public LocalTime primerHueco(LocalDate fecha, int d) throws ArgumentoException {
      * @throws ArgumentoException si se incumple la precondición (la fecha es null, la
      *         duración no es positiva o supera la jornada de la agenda)
      */
-public LocalDate primerDiaConHueco(LocalDate fecha, int duracion) throws ArgumentoException {
-    exigirFecha(fecha);
-    exigirDuracion(duracion);
+    public LocalDate primerDiaConHueco(LocalDate fecha, int duracion) throws ArgumentoException {
+        exigirFecha(fecha);
+        exigirDuracion(duracion);
 
-    if (duracion > getJornada()) {
-        throw new ArgumentoException("La duración supera la jornada (" + getJornada() + " min)");
-    }
+        if (duracion > getJornada()) {
+            throw new ArgumentoException("La duración supera la jornada (" + getJornada() + " min)");
+        }
 
-    LocalDate dia = fecha;
-    while (buscarHueco(dia, duracion) == null) {
-        dia = dia.plusDays(1);
+        LocalDate dia = fecha;
+        while (buscarHueco(dia, duracion) == null) {
+            dia = dia.plusDays(1);
+        }
+        return dia;
     }
-    return dia;
-}
 
     /**
      * getTiempoLibre(fecha) → Entero
@@ -446,7 +445,7 @@ public LocalDate primerDiaConHueco(LocalDate fecha, int duracion) throws Argumen
      *
      * @throws ArgumentoException si fecha es null
      */
- public int getTiempoLibre(LocalDate fecha) throws ArgumentoException {
+    public int getTiempoLibre(LocalDate fecha) throws ArgumentoException {
         exigirFecha(fecha);
         int ocupado = 0;
         for (Cita c : citas) {
@@ -457,8 +456,8 @@ public LocalDate primerDiaConHueco(LocalDate fecha, int duracion) throws Argumen
         return getJornada() - ocupado;
     }
 
-     /** Lanza ArgumentoException si la duración no es positiva. */
-     private static void exigirDuracion(int duracion) throws ArgumentoException {
+    /** Lanza ArgumentoException si la duración no es positiva. */
+    private static void exigirDuracion(int duracion) throws ArgumentoException {
         if (duracion <= 0) {
             throw new ArgumentoException("La duración debe ser positiva");
         }
@@ -471,7 +470,7 @@ public LocalDate primerDiaConHueco(LocalDate fecha, int duracion) throws Argumen
      * cronológico sin solaparse y ningún cliente tiene dos citas el mismo día.
      * Se usa en las pruebas (solo es visible dentro del paquete); no modifica la agenda.
      */
-   boolean invariante() {
+    boolean invariante() {
         for (int i = 0; i < citas.size(); i++) {
             Cita c = citas.get(i);
             if (c.getCliente() == null || c.getCliente().isBlank()
